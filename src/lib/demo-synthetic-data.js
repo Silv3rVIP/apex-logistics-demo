@@ -1,6 +1,7 @@
 /**
  * 100% Sintetički Enterprise Dataset za Portfolio Demo — Apex Retail d.o.o.
- * Deterministički generator (seeded PRNG) bez ikakvih stvarnih podataka trećih lica.
+ * Deterministički generator (seeded PRNG) usklađen 1:1 sa šemama svih 22 produkcijskih modula.
+ * Zero stvarnih podataka trećih lica.
  */
 
 function mulberry32(seed) {
@@ -14,7 +15,7 @@ function mulberry32(seed) {
   };
 }
 
-const rng = mulberry32(20260417);
+const rng = mulberry32(20261217);
 const rand = (min, max) => min + rng() * (max - min);
 const randInt = (min, max) => Math.floor(rand(min, max + 1));
 const pick = (arr) => arr[Math.floor(rng() * arr.length)];
@@ -22,26 +23,26 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const round1 = (n) => Math.round(n * 10) / 10;
 
 export const DEMO_SUPPLIERS = [
-  { code: "510001", name: "Danube Agro Foods d.o.o.", cluster: "Prehrana Core", regime: "Ambijent", share: 0.16 },
-  { code: "510002", name: "AlpenFresh Dairy Group", cluster: "Svježe & Mliječno", regime: "Plus", share: 0.13 },
-  { code: "510003", name: "NordicCold Logistics d.o.o.", cluster: "Zamrznuti Program", regime: "Minus", share: 0.11 },
-  { code: "510004", name: "Adriatic Beverage Co.", cluster: "Pića & Voda", regime: "Ambijent", share: 0.12 },
-  { code: "510005", name: "Mediteran Fresh ViP", cluster: "Voće i Povrće", regime: "ViP", share: 0.10 },
-  { code: "510006", name: "Prima Chem Europe d.o.o.", cluster: "Hemija & Kozmetika", regime: "Ambijent", share: 0.09 },
-  { code: "510007", name: "Balkan Home & Tech", cluster: "Neprehrana & Tehnika", regime: "Ambijent", share: 0.08 },
-  { code: "510008", name: "Pannonia Mills & Bakery", cluster: "Osnovne Namirnice", regime: "Ambijent", share: 0.08 },
-  { code: "510009", name: "Dinaric Meat & Deli", cluster: "Svježe Meso", regime: "Plus", share: 0.07 },
-  { code: "510010", name: "Sava Confectionery d.o.o.", cluster: "Konditori & Grickalice", regime: "Ambijent", share: 0.06 },
+  { code: "510001", name: "Danube Agro Foods d.o.o.", cluster: "Prehrana Core", regime: "Ambijent", share: 0.15, moq: 12000, franko: 22000, leadTime: 3 },
+  { code: "510002", name: "AlpenFresh Dairy Group", cluster: "Svježe & Mliječno", regime: "Plus", share: 0.13, moq: 9000, franko: 16000, leadTime: 2 },
+  { code: "510003", name: "NordicCold Logistics d.o.o.", cluster: "Zamrznuti Program", regime: "Minus", share: 0.10, moq: 10000, franko: 19000, leadTime: 4 },
+  { code: "510004", name: "Adriatic Beverage Co.", cluster: "Pića & Voda", regime: "Ambijent", share: 0.12, moq: 14000, franko: 24000, leadTime: 3 },
+  { code: "510005", name: "Mediteran Fresh ViP", cluster: "Voće i Povrće", regime: "ViP", share: 0.10, moq: 8000, franko: 15000, leadTime: 2 },
+  { code: "510006", name: "Prima Chem Europe d.o.o.", cluster: "Hemija & Kozmetika", regime: "Ambijent", share: 0.09, moq: 11000, franko: 20000, leadTime: 5 },
+  { code: "510007", name: "Balkan Home & Tech", cluster: "Neprehrana & Tehnika", regime: "Ambijent", share: 0.08, moq: 15000, franko: 28000, leadTime: 6 },
+  { code: "510008", name: "Pannonia Mills & Bakery", cluster: "Osnovne Namirnice", regime: "Ambijent", share: 0.08, moq: 10000, franko: 18000, leadTime: 3 },
+  { code: "510009", name: "Dinaric Meat & Deli", cluster: "Svježe Meso", regime: "Plus", share: 0.08, moq: 9500, franko: 17000, leadTime: 2 },
+  { code: "510010", name: "Sava Confectionery d.o.o.", cluster: "Konditori & Grickalice", regime: "Ambijent", share: 0.07, moq: 8500, franko: 15500, leadTime: 4 },
 ];
 
 export const DEMO_WMS_ZONES = [
-  { code: "PREHRANA", name: "Prehrana Ex", regime: "Ambijent", vpj: 1001, color: "#F59E0B" },
-  { code: "SVJEZE", name: "Svježe & Fermenti", regime: "Plus", vpj: 1005, color: "#06B6D4" },
-  { code: "VIP", name: "Voće i Povrće (ViP)", regime: "ViP", vpj: 1004, color: "#10B981" },
-  { code: "ZALEDJENO", name: "Zamrznuto (-18°C)", regime: "Minus", vpj: 1011, color: "#3B82F6" },
-  { code: "HEMIJA", name: "Hemija & Higijena", regime: "Ambijent", vpj: 1032, color: "#8B5CF6" },
-  { code: "NEPREHRANA", name: "Neprehrana & Dom", regime: "Ambijent", vpj: 1003, color: "#6366F1" },
-  { code: "PICA", name: "Pića & Napitci", regime: "Ambijent", vpj: 1001, color: "#EC4899" },
+  { code: "P", fullCode: "PREHRANA", name: "Prehrana Ex", regime: "Ambijent", vpj: 1001, color: "#F59E0B" },
+  { code: "S", fullCode: "SVJEZE", name: "Svježe & Fermenti", regime: "Plus", vpj: 1005, color: "#06B6D4" },
+  { code: "V", fullCode: "VIP", name: "Voće i Povrće (ViP)", regime: "ViP", vpj: 1004, color: "#10B981" },
+  { code: "Z", fullCode: "ZALEDJENO", name: "Zamrznuto (-18°C)", regime: "Minus", vpj: 1011, color: "#3B82F6" },
+  { code: "H", fullCode: "HEMIJA", name: "Hemija & Higijena", regime: "Ambijent", vpj: 1032, color: "#8B5CF6" },
+  { code: "N", fullCode: "NEPREHRANA", name: "Neprehrana & Dom", regime: "Ambijent", vpj: 1003, color: "#6366F1" },
+  { code: "B", fullCode: "PICA", name: "Pića & Napitci", regime: "Ambijent", vpj: 1001, color: "#EC4899" },
 ];
 
 const BIH_CITIES = [
@@ -82,7 +83,6 @@ const STORE_FORMATS = ["Apex Hipermarket", "Apex Super", "Apex City Market", "Ap
 export const DEMO_STORES = (() => {
   const list = [];
   let idCounter = 101;
-  // 42 maloprodajnih poslovnica širom BiH
   for (let i = 0; i < 42; i++) {
     const base = BIH_CITIES[i % BIH_CITIES.length];
     const fmt = STORE_FORMATS[i % STORE_FORMATS.length];
@@ -123,7 +123,6 @@ export const DEMO_STORES = (() => {
       totalAmb,
     });
   }
-  // Dodaj 4 LDC/DC čvorišta
   const hubs = [
     { id: 1050, name: "LDC Tuzla Centrala", city: "Tuzla", type: "LDC", region: "LDC Tuzla", skr: "TZ", lat: 44.5116, lng: 18.5813, surface: 65000 },
     { id: 1024, name: "LDC Sarajevo Zapad", city: "Sarajevo", type: "LDC", region: "LDC Sarajevo", skr: "SA", lat: 43.8807, lng: 18.3085, surface: 48000 },
@@ -162,55 +161,64 @@ export const DEMO_STORES = (() => {
 })();
 
 const PRODUCT_CATALOG = [
-  ["Apex Mlijeko UHT 2.8% 1L", "SVJEZE", "Plus", "KOM", 1.85],
-  ["Danube Ulje Suncokretovo 1L", "PREHRANA", "Ambijent", "KOM", 2.95],
-  ["Pannonia Brašno Tip 500 5kg", "PREHRANA", "Ambijent", "KOM", 5.40],
-  ["Adriatic Izvorska Voda 6x1.5L", "PICA", "Ambijent", "PAK", 4.80],
-  ["AlpenFresh Jogurt Prirodni 1kg", "SVJEZE", "Plus", "KOM", 2.65],
-  ["Mediteran Banana Premium", "VIP", "ViP", "KG", 2.45],
-  ["Mediteran Jabuka Idared I Klasa", "VIP", "ViP", "KG", 1.75],
-  ["NordicCold Grašak Smrznuti 450g", "ZALEDJENO", "Minus", "KOM", 2.90],
-  ["NordicCold Sladoled Porodični 1L", "ZALEDJENO", "Minus", "KOM", 6.20],
-  ["Prima Deterdžent za Veš 3kg", "HEMIJA", "Ambijent", "KOM", 11.90],
-  ["Prima Omekšivač Ocean 1.8L", "HEMIJA", "Ambijent", "KOM", 6.50],
-  ["Sava Čokolada Mliječna 200g", "PREHRANA", "Ambijent", "KOM", 3.45],
-  ["Sava Keks Integralni 400g", "PREHRANA", "Ambijent", "KOM", 3.10],
-  ["Dinaric Pileći File Svježi", "SVJEZE", "Plus", "KG", 11.40],
-  ["Dinaric Sudžuk Domaći 350g", "SVJEZE", "Plus", "KOM", 8.90],
-  ["Adriatic Sok Narandža 100% 1L", "PICA", "Ambijent", "KOM", 2.75],
-  ["Danube Tjestenina Penne 500g", "PREHRANA", "Ambijent", "KOM", 1.95],
-  ["Danube Kafa Mljevena Gold 500g", "PREHRANA", "Ambijent", "KOM", 9.80],
-  ["Balkan LED TV 55\" 4K Smart", "NEPREHRANA", "Ambijent", "KOM", 689.00],
-  ["Balkan Ugaona Garnitura Modena", "NEPREHRANA", "Ambijent", "KOM", 1290.00],
-  ["Balkan Mašina za Veš 8kg Inverter", "NEPREHRANA", "Ambijent", "KOM", 595.00],
-  ["Balkan Frižider NoFrost 320L", "NEPREHRANA", "Ambijent", "KOM", 780.00],
-  ["Mediteran Paradajz Grappolo", "VIP", "ViP", "KG", 3.20],
-  ["Mediteran Krompir Domaći 5kg", "VIP", "ViP", "KOM", 5.80],
-  ["Prima Papirni Ubrusi 4/1", "HEMIJA", "Ambijent", "PAK", 3.85],
-  ["AlpenFresh Maslac 250g", "SVJEZE", "Plus", "KOM", 6.10],
-  ["NordicCold Pomfrit Hrskavi 1kg", "ZALEDJENO", "Minus", "KOM", 4.30],
-  ["Pannonia Šećer Kristal 1kg", "PREHRANA", "Ambijent", "KOM", 1.90],
-  ["Adriatic Ledeni Čaj Breskva 1.5L", "PICA", "Ambijent", "KOM", 2.15],
-  ["Balkan Komoda TV Hrast 180cm", "NEPREHRANA", "Ambijent", "KOM", 349.00],
+  ["Apex Mlijeko UHT 2.8% 1L", "SVJEZE", "Plus", "KOM", 1.85, "Mliječni Program", "Mlijeko"],
+  ["Danube Ulje Suncokretovo 1L", "PREHRANA", "Ambijent", "KOM", 2.95, "Osnovne Namirnice", "Ulje"],
+  ["Pannonia Brašno Tip 500 5kg", "PREHRANA", "Ambijent", "KOM", 5.40, "Osnovne Namirnice", "Brašno"],
+  ["Adriatic Izvorska Voda 6x1.5L", "PICA", "Ambijent", "PAK", 4.80, "Bezalkoholna Pića", "Voda"],
+  ["AlpenFresh Jogurt Prirodni 1kg", "SVJEZE", "Plus", "KOM", 2.65, "Mliječni Program", "Fermenti"],
+  ["Mediteran Banana Premium", "VIP", "ViP", "KG", 2.45, "Voće i Povrće", "Južno voće"],
+  ["Mediteran Jabuka Idared I Klasa", "VIP", "ViP", "KG", 1.75, "Voće i Povrće", "Svježe voće"],
+  ["NordicCold Grašak Smrznuti 450g", "ZALEDJENO", "Minus", "KOM", 2.90, "Smrznuti Program", "Povrće"],
+  ["NordicCold Sladoled Porodični 1L", "ZALEDJENO", "Minus", "KOM", 6.20, "Smrznuti Program", "Sladoled"],
+  ["Prima Deterdžent za Veš 3kg", "HEMIJA", "Ambijent", "KOM", 11.90, "Kućna Hemija", "Deterdženti"],
+  ["Prima Omekšivač Ocean 1.8L", "HEMIJA", "Ambijent", "KOM", 6.50, "Kućna Hemija", "Omekšivači"],
+  ["Sava Čokolada Mliječna 200g", "PREHRANA", "Ambijent", "KOM", 3.45, "Konditori", "Čokolade"],
+  ["Sava Keks Integralni 400g", "PREHRANA", "Ambijent", "KOM", 3.10, "Konditori", "Keksi"],
+  ["Dinaric Pileći File Svježi", "SVJEZE", "Plus", "KG", 11.40, "Svježe Meso", "Perad"],
+  ["Dinaric Sudžuk Domaći 350g", "SVJEZE", "Plus", "KOM", 8.90, "Delikates", "Suhomesnato"],
+  ["Adriatic Sok Narandža 100% 1L", "PICA", "Ambijent", "KOM", 2.75, "Bezalkoholna Pića", "Sokovi"],
+  ["Danube Tjestenina Penne 500g", "PREHRANA", "Ambijent", "KOM", 1.95, "Osnovne Namirnice", "Tjestenina"],
+  ["Danube Kafa Mljevena Gold 500g", "PREHRANA", "Ambijent", "KOM", 9.80, "Topli Napici", "Kafa"],
+  ["Balkan LED TV 55\" 4K Smart", "NEPREHRANA", "Ambijent", "KOM", 689.00, "Tehnika", "Televizori"],
+  ["Balkan Ugaona Garnitura Modena", "NEPREHRANA", "Ambijent", "KOM", 1290.00, "Namještaj", "Dnevni boravak"],
+  ["Balkan Mašina za Veš 8kg Inverter", "NEPREHRANA", "Ambijent", "KOM", 595.00, "Tehnika", "Bijela tehnika"],
+  ["Balkan Frižider NoFrost 320L", "NEPREHRANA", "Ambijent", "KOM", 780.00, "Tehnika", "Bijela tehnika"],
+  ["Mediteran Paradajz Grappolo", "VIP", "ViP", "KG", 3.20, "Voće i Povrće", "Svježe povrće"],
+  ["Mediteran Krompir Domaći 5kg", "VIP", "ViP", "KOM", 5.80, "Voće i Povrće", "Korjenasto povrće"],
+  ["Prima Papirni Ubrusi 4/1", "HEMIJA", "Ambijent", "PAK", 3.85, "Papirna Galanterija", "Ubrusi"],
+  ["AlpenFresh Maslac 250g", "SVJEZE", "Plus", "KOM", 6.10, "Mliječni Program", "Namazi"],
+  ["NordicCold Pomfrit Hrskavi 1kg", "ZALEDJENO", "Minus", "KOM", 4.30, "Smrznuti Program", "Prilozi"],
+  ["Pannonia Šećer Kristal 1kg", "PREHRANA", "Ambijent", "KOM", 1.90, "Osnovne Namirnice", "Šećer"],
+  ["Adriatic Ledeni Čaj Breskva 1.5L", "PICA", "Ambijent", "KOM", 2.15, "Bezalkoholna Pića", "Čajevi"],
+  ["Balkan Komoda TV Hrast 180cm", "NEPREHRANA", "Ambijent", "KOM", 349.00, "Namještaj", "Dnevni boravak"],
+  ["Mediteran Narandža Grčka I kl.", "VIP", "ViP", "KG", 2.35, "Voće i Povrće", "Citrusi"],
+  ["Mediteran Paprika Crvena Rog", "VIP", "ViP", "KG", 3.60, "Voće i Povrće", "Svježe povrće"],
+  ["AlpenFresh Sir Edamer 400g", "SVJEZE", "Plus", "KOM", 7.40, "Mliječni Program", "Sirevi"],
+  ["Dinaric Juneći But Svježi", "SVJEZE", "Plus", "KG", 18.90, "Svježe Meso", "Junetina"],
+  ["NordicCold Filet Oslića 800g", "ZALEDJENO", "Minus", "KOM", 9.60, "Smrznuti Program", "Riba"],
+  ["Prima Toalet Papir 16/1 3-slojni", "HEMIJA", "Ambijent", "PAK", 7.90, "Papirna Galanterija", "Toalet papir"],
 ];
 
 export const DEMO_ARTICLES = PRODUCT_CATALOG.map((item, idx) => {
-  const [name, zoneCode, regime, jmj, price] = item;
+  const [name, zoneCode, regime, jmj, price, gr1, gr3] = item;
   const code = String(210001 + idx * 17);
   const sup = DEMO_SUPPLIERS[idx % DEMO_SUPPLIERS.length];
-  const zoneObj = DEMO_WMS_ZONES.find((z) => z.code === zoneCode) || DEMO_WMS_ZONES[0];
-  const abc = idx < 10 ? "A" : idx < 22 ? "B" : "C";
+  const zoneObj = DEMO_WMS_ZONES.find((z) => z.fullCode === zoneCode) || DEMO_WMS_ZONES[0];
+  const abc = idx < 12 ? "A" : idx < 26 ? "B" : "C";
   const xyz = idx % 3 === 0 ? "X" : idx % 3 === 1 ? "Y" : "Z";
   return {
     code,
     name,
     fullName: `${code} - ${name}`,
     zone: zoneCode,
+    zoneShort: zoneObj.code,
     zoneName: zoneObj.name,
     vpj: zoneObj.vpj,
     regime,
     jmj,
     price,
+    gr1,
+    gr3,
     supplierCode: sup.code,
     supplierName: sup.name,
     abc,
@@ -451,7 +459,7 @@ export const DEMO_COST_TO_SERVE = DEMO_STORES.filter((s) => s.type === "MP").map
 
 // 4. Dead Stock
 export const DEMO_DEAD_STOCK = DEMO_ARTICLES.map((art, i) => {
-  const bucket = i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : 2; // 0=dead, 1=slow, 2=active
+  const bucket = i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : 2;
   const danaBezIzlaza = bucket === 0 ? randInt(95, 245) : bucket === 1 ? randInt(62, 88) : randInt(4, 42);
   const agingKategorija =
     bucket === 0
@@ -498,18 +506,30 @@ export function getDemoTrackingVehicles() {
     const speed = isMoving ? randInt(48, 82) : 0;
     return {
       id: `veh-${idx + 1}`,
+      imei: 358910090000000 + idx,
       plate: drv.truck,
       registration: drv.truck,
       name: `${drv.truck} (${drv.carrier})`,
+      model: idx % 2 === 0 ? "Mercedes Actros 1848" : "Volvo FH 500",
+      vehicleType: idx % 3 === 0 ? "Šleper 33 PAL" : idx % 3 === 1 ? "Hladnjača 22 PAL" : "Solo 18 PAL",
+      program: idx % 3 === 1 ? "Svježe / Minus" : "Prehrana",
+      paletteCapacity: idx % 3 === 0 ? 33 : idx % 3 === 1 ? 22 : 18,
+      coolingRegime: idx % 3 === 1 ? "ThermoKing -18/+4°C" : "Ambijent",
+      hasRamp: true,
       driver: drv.name,
       carrier: drv.carrier,
       type: idx % 3 === 0 ? "Šleper 33 PAL" : idx % 3 === 1 ? "Hladnjača 22 PAL" : "Solo 18 PAL",
-      status: isMoving ? "driving" : "stopped",
+      status: isMoving ? "moving" : "stopped",
+      engine: isMoving,
       ignition: isMoving,
       speed,
+      angle: randInt(0, 359),
       heading: randInt(0, 359),
       lat,
       lng,
+      voltage: 27.6,
+      satellites: 11,
+      mileage: randInt(142000, 485000),
       temperature: idx % 3 === 1 ? round1(rand(-18.4, 3.8)) : null,
       fuelLevel: randInt(46, 94),
       hub: idx % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
@@ -524,15 +544,19 @@ export function getDemoTrackingVehicles() {
     };
   });
 
+  const movingCount = vehicles.filter((v) => v.status === "moving").length;
   return {
     success: true,
     vehicles,
     kpis: {
       total: vehicles.length,
-      driving: vehicles.filter((v) => v.status === "driving").length,
-      stopped: vehicles.filter((v) => v.status !== "driving").length,
+      moving: movingCount,
+      driving: movingCount,
+      idling: 1,
+      stopped: vehicles.length - movingCount,
       withActiveTour: vehicles.length,
       avgSpeed: Math.round(vehicles.reduce((s, v) => s + v.speed, 0) / vehicles.length),
+      avgSpeedMoving: 68,
     },
     source: "apex-telemetry-demo",
     isLive: true,
@@ -718,7 +742,7 @@ export function getDemoCdisData() {
       label: a.fullName,
       ArtikalSifra: a.code,
       ArtikalNaziv: a.name,
-      WMSZona: a.zone,
+      WMSZona: a.zoneShort,
       DobavljacNaziv: a.supplierName,
       CD_Art: 1,
       NV_CD: nvCd,
@@ -811,7 +835,7 @@ export function getDemoCdArtikliData() {
       DobavljacNaziv: a.supplierName,
       PodkategorijaSifra: `PK-${a.vpj}`,
       PodkategorijaNaziv: a.zoneName,
-      WMSZona: a.zone,
+      WMSZona: a.zoneShort,
       RezimTransporta: a.regime,
       AbcClass: a.abc,
       XyzClass: a.xyz,
@@ -856,100 +880,125 @@ export function getDemoCdArtikliData() {
   };
 }
 
-// 9. WMS Matrix
+// 9. WMS Matrix (100% usklađeno sa wms-matrix.json šemom)
 export function getDemoWmsData() {
   const q1 = DEMO_WMS_ZONES.flatMap((z) =>
     ["LDC Tuzla", "LDC Sarajevo"].map((wh) => {
-      const palete = randInt(1200, 6800);
-      const paketi = palete * randInt(32, 48);
+      const palete = round1(rand(1200, 6800));
+      const paketi = Math.round(palete * rand(32, 46));
+      const stavki = Math.round(palete * 8.4);
+      const tone = round1(palete * 0.46);
       return {
         skladiste: wh,
-        zona: z.name,
-        zonaCode: z.code,
-        rezim: z.regime,
-        palete,
+        zona: `${z.code} - ${z.name}`,
+        stavki,
         paketi,
-        stavke: palete * 8,
-        masaKg: palete * 465,
-        popunjenostPct: round1(rand(74, 96)),
-        prosjecnoVrijemeMin: round1(rand(18, 39)),
+        palete,
+        tone,
+        minuti: Math.round(stavki * 0.42),
       };
     })
   );
 
-  const q2 = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 18).map((s, i) => ({
-    skladiste: s.region === "LDC Sarajevo" ? "LDC Sarajevo" : "LDC Tuzla",
-    ruta: `R-${String(i + 1).padStart(2, "0")}`,
-    opisRute: `${s.region} → ${s.city}`,
-    mpj: s.fullName,
-    palete: randInt(22, 95),
-    paketi: randInt(820, 3400),
-    stavke: randInt(180, 620),
-    otifPct: round1(rand(95.2, 99.8)),
-  }));
-
-  const days = ["Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
-  const q3 = days.flatMap((d) =>
-    ["Prva smjena (06-14)", "Druga smjena (14-22)", "Treća smjena (22-06)"].map((smjena) => ({
-      skladiste: "LDC Tuzla",
-      nazivDana: d,
-      smjena,
-      palete: randInt(420, 1280),
-      paketi: randInt(16500, 48200),
-      stavke: randInt(3200, 9100),
-      komisionara: randInt(14, 28),
-    }))
-  );
-
-  const q4 = DEMO_PICKERS.map((name, i) => ({
-    skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
-    komisionar: name,
-    nivoTereta: i % 3 === 0 ? "Teški teret (Pića)" : i % 3 === 1 ? "Srednji (Prehrana)" : "Brzi Pick (Svježe)",
-    palete: randInt(180, 520),
-    paketi: randInt(6400, 18900),
-    stavke: randInt(1400, 4200),
-    masaTone: round1(rand(42, 138)),
-  }));
-
-  const perf = DEMO_PICKERS.map((name, i) => {
-    const paketiSat = randInt(118, 174);
+  const q2 = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 24).map((s, i) => {
+    const palete = round1(rand(22, 95));
     return {
-      komisionar: name,
-      skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
-      smjena: i % 3 === 0 ? "Prva smjena (06-14)" : i % 3 === 1 ? "Druga smjena (14-22)" : "Treća smjena (22-06)",
-      satiRada: randInt(148, 176),
-      paketiUkupno: paketiSat * 160,
-      paketiPoSatu: paketiSat,
-      normaPct: round1((paketiSat / 130) * 100),
-      greskeKomisioniranja: randInt(0, 4),
-      tacnostPct: round2(rand(99.2, 99.98)),
+      skladiste: s.region === "LDC Sarajevo" ? "LDC Sarajevo" : "LDC Tuzla",
+      ruta: `R-${String(i + 1).padStart(2, "0")}`,
+      opisRute: `${s.region} → ${s.city}`,
+      mpj: s.fullName,
+      stavki: Math.round(palete * 7.8),
+      paketi: Math.round(palete * 36),
+      palete,
+      tone: round1(palete * 0.45),
     };
   });
 
-  const ulaz = DEMO_SUPPLIERS.map((s, i) => ({
+  const days = [
+    { d: 1, name: "Ponedjeljak" },
+    { d: 2, name: "Utorak" },
+    { d: 3, name: "Srijeda" },
+    { d: 4, name: "Četvrtak" },
+    { d: 5, name: "Petak" },
+    { d: 6, name: "Subota" },
+  ];
+  const q3 = days.flatMap(({ d, name }) =>
+    ["Prva smjena (06-14)", "Druga smjena (14-22)", "Treća smjena (22-06)"].map((smjena) => {
+      const palete = round1(rand(420, 1280));
+      return {
+        skladiste: "LDC Tuzla",
+        smjena,
+        weekDay: d,
+        nazivDana: name,
+        stavki: Math.round(palete * 8.2),
+        paketi: Math.round(palete * 37),
+        palete,
+        tone: round1(palete * 0.47),
+      };
+    })
+  );
+
+  const q4 = DEMO_PICKERS.map((name, i) => {
+    const palete = round1(rand(180, 520));
+    return {
+      skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
+      komisionar: name,
+      nivoTereta: i % 3 === 0 ? "Teški teret (Pića)" : i % 3 === 1 ? "Srednji (Prehrana)" : "Brzi Pick (Svježe)",
+      stavki: Math.round(palete * 9.1),
+      paketi: Math.round(palete * 38),
+      palete,
+      tone: round1(palete * 0.46),
+      kompleksnost: round2(rand(1.05, 1.48)),
+    };
+  });
+
+  const perf = DEMO_PICKERS.map((name, i) => {
+    const satiRada = round1(rand(148, 176));
+    const paketaPoSatu = round1(rand(122, 174));
+    const paketi = Math.round(satiRada * paketaPoSatu);
+    const stavki = Math.round(paketi / 3.9);
+    return {
+      rang: i + 1,
+      skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
+      komisionar: name,
+      smjena: i % 3 === 0 ? "Prva smjena (06-14)" : i % 3 === 1 ? "Druga smjena (14-22)" : "Treća smjena (22-06)",
+      stavki,
+      naloga: Math.round(stavki / 28),
+      paketi,
+      palete: round1(paketi / 36),
+      tone: round1((paketi / 36) * 0.46),
+      satiRada,
+      paketaPoSatu,
+      sekundiPoStavci: round1((satiRada * 3600) / Math.max(1, stavki)),
+      kompleksnost: round2(rand(1.02, 1.45)),
+    };
+  }).sort((a, b) => b.paketaPoSatu - a.paketaPoSatu).map((r, idx) => ({ ...r, rang: idx + 1 }));
+
+  const ulaz = DEMO_ARTICLES.slice(0, 18).map((art, i) => ({
     skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
-    rampa: `Rampa ${String(i + 1).padStart(2, "0")}`,
+    rampa: `Rampa ${String((i % 12) + 1).padStart(2, "0")}`,
     faktura: `UL-2026-${8400 + i}`,
     skladistar: DEMO_PICKERS[i % DEMO_PICKERS.length],
-    dobavljac: s.name,
-    artikal: DEMO_ARTICLES[i].code,
-    nazivArtikla: DEMO_ARTICLES[i].name,
-    palete: randInt(12, 33),
-    paketi: randInt(480, 1920),
-    vrijemePrijemaMin: randInt(24, 58),
+    artikal: art.code,
+    nazivArtikla: art.name,
+    kolicina: randInt(480, 4800),
+    brojStavki: randInt(4, 26),
+    zadnjiPrijem: `2026-10-${String(1 + (i % 15)).padStart(2, "0")} 10:${String(10 + i).padStart(2, "0")}`,
   }));
 
   return {
     success: true,
     generatedAt: new Date().toISOString(),
     summary: {
-      ukupnoPaleta: q1.reduce((a, b) => a + b.palete, 0),
+      ukupnoStavki: q1.reduce((a, b) => a + b.stavki, 0),
+      ukupnoNaloga: Math.round(q1.reduce((a, b) => a + b.stavki, 0) / 26),
+      brojKomisionara: perf.length * 4,
+      brojRuta: q2.length,
+      brojObjekata: 42,
       ukupnoPaketa: q1.reduce((a, b) => a + b.paketi, 0),
-      ukupnoStavki: q1.reduce((a, b) => a + b.stavke, 0),
-      aktivnihKomisionara: DEMO_PICKERS.length * 5,
-      prosjecnaNormaPct: 108.4,
-      prosjecnaTacnostPct: 99.64,
-      prosjecnoVrijemeKomisioniranjaMin: 27.4,
+      ukupnoPaleta: round1(q1.reduce((a, b) => a + b.palete, 0)),
+      ukupnoTona: round1(q1.reduce((a, b) => a + b.tone, 0)),
+      ukupnoSatiRada: round1(perf.reduce((a, b) => a + b.satiRada, 0)),
     },
     quadrant1_zone: q1,
     quadrant2_rute: q2,
@@ -960,47 +1009,62 @@ export function getDemoWmsData() {
   };
 }
 
-// 10. TSL Analitika
+// 10. TSL Analitika (100% usklađeno sa tsl-snapshot.json šemom)
 export function getDemoTslData() {
   const mpStores = DEMO_STORES.filter((s) => s.type === "MP");
   const deliveries = [];
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 40; i++) {
     const drv = DEMO_DRIVERS[i % DEMO_DRIVERS.length];
-    const dest = mpStores[i % mpStores.length];
-    const pallets = randInt(18, 33);
-    const cap = 33;
-    const datum = `2026-10-${String(1 + (i % 15)).padStart(2, "0")}`;
+    const dest1 = mpStores[i % mpStores.length];
+    const dest2 = mpStores[(i + 5) % mpStores.length];
+    const totalP = round1(rand(22, 33));
+    const kapacitetVP = 33;
+    const datumTl = `2026-10-${String(1 + (i % 15)).padStart(2, "0")}`;
+    const km = Math.round((dest1.distKm + dest2.distKm) * 1.4);
+    const gorivo = round1(km * 0.31);
+    const trosakVozaca = round2(rand(48, 92));
+    const cekanjeMin = randInt(14, 38);
+    const utovarMin = randInt(24, 52);
+    const dostavaMin = randInt(210, 520);
     deliveries.push({
       brojTl: 88200 + i,
-      datum,
-      skladiste: i % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
-      prevoznik: drv.carrier,
+      datumTl,
+      tlFormatted: `TL-26-${88200 + i}`,
+      statusIsporuke: i % 10 === 0 ? "U tranzitu" : "Isporučeno",
+      dispecer: i % 2 === 0 ? "A. Kovačević" : "M. Selimović",
       vozac: drv.name,
+      prevoznik: drv.carrier,
+      voziloPrikolica: `${drv.truck} / P-${100 + i}`,
       regVozila: drv.truck,
-      voziloPrikolica: `P-${100 + i}`,
-      palete: pallets,
-      kapacitetPal: cap,
-      iskoristivostPct: round1((pallets / cap) * 100),
-      predeniKm: Math.round(dest.distKm * 2.1),
-      trajanjeUtovaraMin: randInt(24, 52),
-      cekanjeRampaMin: randInt(12, 38),
-      trajanjeDostaveMin: randInt(180, 540),
-      status: i % 9 === 0 ? "Kasni" : "Isporučeno",
+      istovar: `${dest1.city}, ${dest2.city}`,
+      tipIsporuke: i % 3 === 0 ? "Cross-Dock" : "Centralna Distribucija",
+      brojPl: 2,
+      brojMpj: 2,
+      vpj: i % 2 === 0 ? 1050 : 1024,
+      totalP,
+      kapacitetVP,
+      loadCapacityPercent: round1((totalP / kapacitetVP) * 100),
+      predeniKm: km,
+      utrosenoGoriva: gorivo,
+      troskoviVozaca: trosakVozaca,
+      cekanjeMin,
+      utovarMin,
+      dostavaMin,
       stavkePL: [
         {
           brojPl: 451000 + i * 3,
           temeljnicaPl: `PL-26-${4510 + i}`,
-          mpj: dest.id,
-          nazivMpj: dest.name,
-          paleta: Math.round(pallets * 0.6),
+          mpj: dest1.id,
+          nazivMpj: dest1.name,
+          paleta: round1(totalP * 0.58),
           vrijednostKM: round2(rand(18500, 44200)),
         },
         {
           brojPl: 451001 + i * 3,
           temeljnicaPl: `PL-26-${4511 + i}`,
-          mpj: mpStores[(i + 1) % mpStores.length].id,
-          nazivMpj: mpStores[(i + 1) % mpStores.length].name,
-          paleta: pallets - Math.round(pallets * 0.6),
+          mpj: dest2.id,
+          nazivMpj: dest2.name,
+          paleta: round1(totalP * 0.42),
           vrijednostKM: round2(rand(11200, 29400)),
         },
       ],
@@ -1010,33 +1074,31 @@ export function getDemoTslData() {
   const drivers = DEMO_DRIVERS.map((d) => ({
     imeVozaca: d.name,
     prevoznik: d.carrier,
-    brojTura: randInt(18, 42),
-    isporucenoPaleta: randInt(480, 1240),
-    predeniKm: randInt(3200, 8900),
-    avgUtovarMin: randInt(26, 44),
-    avgDostavaMin: randInt(340, 510),
-    otifPct: round1(rand(95.4, 99.6)),
+    brojTl: randInt(24, 48),
+    ukupnoIsporuka: randInt(62, 134),
+    totalP: round1(rand(620, 1380)),
+    loadCapacityPercent: round1(rand(91.4, 99.1)),
+    predeniKm: randInt(4100, 9800),
   }));
 
   const vehicles = DEMO_DRIVERS.map((d, i) => ({
     vozilo: d.truck,
-    tipVozila: i % 3 === 0 ? "Šleper 33 PAL" : i % 3 === 1 ? "Hladnjača 22 PAL" : "Kamion 18 PAL",
-    prevoznik: d.carrier,
-    brojTura: randInt(20, 46),
-    palete: randInt(520, 1340),
-    predeniKm: randInt(3800, 9400),
-    loadCapacityPercent: round1(rand(88, 99)),
+    tipVozila: i % 3 === 0 ? "Šleper 33 PAL" : i % 3 === 1 ? "Hladnjača 22 PAL" : "Solo 18 PAL",
+    tovarniProstor: i % 3 === 0 ? "33 EUR PAL" : i % 3 === 1 ? "22 EUR PAL" : "18 EUR PAL",
+    brojTl: randInt(26, 52),
+    predeniKm: randInt(4500, 10200),
+    totalP: round1(rand(680, 1460)),
+    loadCapacityPercent: round1(rand(89.5, 99.2)),
   }));
 
-  const timeline = Array.from({ length: 14 }, (_, idx) => {
-    const day = String(idx + 2).padStart(2, "0");
+  const timeline = Array.from({ length: 15 }, (_, idx) => {
+    const day = String(idx + 1).padStart(2, "0");
     return {
-      datum: `2026-10-${day}`,
-      label: `${day}.10.`,
-      tura: randInt(42, 68),
-      palete: randInt(1180, 1950),
-      loadCapacityPercent: round1(rand(91, 98.5)),
-      avgUtovarMin: randInt(28, 42),
+      date: `2026-10-${day}`,
+      brojTl: randInt(44, 72),
+      palete: round1(rand(1280, 2140)),
+      km: randInt(16400, 25800),
+      loadCapacityPercent: round1(rand(92.4, 98.8)),
     };
   });
 
@@ -1046,15 +1108,19 @@ export function getDemoTslData() {
     summary: {
       ukupnoTovarnih: 1842,
       ukupnoIsporuka: 4920,
-      isporucenoPaleta: 54280,
+      isporucenoPaleta: 54280.5,
       predeniKm: 318450,
-      loadCapacityPercent: 96.4,
-      avgUtovarMin: 34,
-      avgCekanjeMin: 26,
-      avgDostavaMin: 465,
       aktivnaVozila: vehicles.length,
       aktivniVozaci: drivers.length,
-      otifPct: 98.4,
+      aktivniPrevoznici: 4,
+      utrosenoGoriva: 98720.4,
+      troskoviPrevoza: 412850.0,
+      troskoviVozaca: 128400.0,
+      raspoloziviKapacitet: 56300,
+      loadCapacityPercent: 96.4,
+      avgCekanjeMin: 26.2,
+      avgUtovarMin: 34.1,
+      avgDostavaMin: 465.0,
     },
     drivers,
     vehicles,
@@ -1121,7 +1187,7 @@ export function getDemoOtpremaData() {
   };
 }
 
-// 12. Zalihe
+// 12. Zalihe + Detail Drawer
 export function getDemoZaliheData() {
   const items = DEMO_ARTICLES.map((a, idx) => {
     const dnevna = round1(rand(22, 240));
@@ -1178,47 +1244,85 @@ export function getDemoZaliheData() {
   };
 }
 
-// 13. Pametno Naručivanje & FTL
-export function getDemoNarucivanjeData(dobavljac = "") {
-  const filteredArticles = dobavljac && dobavljac !== "all"
-    ? DEMO_ARTICLES.filter((a) => a.supplierCode === dobavljac || a.supplierName.toLowerCase().includes(dobavljac.toLowerCase()))
-    : DEMO_ARTICLES;
-  const source = filteredArticles.length > 0 ? filteredArticles : DEMO_ARTICLES;
+export function getDemoZaliheDetail(artikalId) {
+  const all = getDemoZaliheData().items;
+  const target = all.find((i) => String(i.artikal) === String(artikalId)) || all[0];
+  const trendHistory = Array.from({ length: 14 }, (_, idx) => ({
+    datum: `2026-10-${String(idx + 2).padStart(2, "0")}`,
+    stanje: Math.max(40, Math.round(target.stanje * rand(0.75, 1.25))),
+    izlaz: Math.round(target.dnevnaPotrosnja * rand(0.65, 1.35)),
+  }));
+  const locationDistribution = [
+    { skladiste: "LDC Tuzla", kolicina: Math.round(target.stanje * 0.58), udioPct: 58 },
+    { skladiste: "LDC Sarajevo", kolicina: Math.round(target.stanje * 0.28), udioPct: 28 },
+    { skladiste: "DC Mostar", kolicina: Math.round(target.stanje * 0.08), udioPct: 8 },
+    { skladiste: "DC Krajina", kolicina: Math.round(target.stanje * 0.06), udioPct: 6 },
+  ];
+  return { success: true, artikal: target, trendHistory, locationDistribution };
+}
+
+// 13. Pametno Naručivanje & FTL (100% usklađeno sa PametnoNarucivanjePage.jsx)
+export function getDemoNarucivanjeData(dobavljacParam = "") {
+  const supObj =
+    DEMO_SUPPLIERS.find(
+      (s) =>
+        s.code === dobavljacParam ||
+        s.name.toLowerCase().includes(String(dobavljacParam || "").toLowerCase())
+    ) || DEMO_SUPPLIERS[0];
+
+  const matching = DEMO_ARTICLES.filter((a) => a.supplierCode === supObj.code);
+  const source = matching.length >= 6 ? matching : DEMO_ARTICLES.slice(0, 14);
+
   const items = source.map((a) => {
-    const dnevna = round1(rand(35, 190));
-    const stanje = Math.round(dnevna * rand(3, 12));
-    const prijedlogKom = Math.max(a.kolTp * 6, Math.round(dnevna * 14 - stanje));
-    const prijedlogPak = Math.ceil(prijedlogKom / a.kolTp);
-    const euroPalete = round2(prijedlogPak / a.tpNaPal);
-    const tezinaKg = round1(prijedlogPak * a.tezinaTp);
-    const vrijednostKM = round2(prijedlogKom * a.price * 0.78);
+    const dnevna = round1(rand(45, 220));
+    const stanje = Math.round(dnevna * rand(2.5, 9.5));
+    const komadaUPaketu = a.kolTp;
+    const komadaUPaleti = a.kolTp * a.tpNaPal;
+    const rawNeed = Math.max(komadaUPaketu * 12, Math.round(dnevna * 16 - stanje));
+    const korigovanaKolicinaKom = Math.ceil(rawNeed / komadaUPaketu) * komadaUPaketu;
+    const brojPaketa = Math.ceil(korigovanaKolicinaKom / komadaUPaketu);
+    const brojPaleta = round2(korigovanaKolicinaKom / komadaUPaleti);
+    const brutoTezinaKomadaKg = round2(a.tezinaTp / a.kolTp);
+    const brutoMasaKg = Math.round(korigovanaKolicinaKom * brutoTezinaKomadaKg);
+    const nabavnaCijenaKM = round2(a.price * 0.78);
+    const ukupnaVrijednostKM = round2(korigovanaKolicinaKom * nabavnaCijenaKM);
     return {
       artikal: a.code,
       naziv: a.name,
-      dobavljacSifra: a.supplierCode,
-      dobavljacNaziv: a.supplierName,
-      wmsZona: a.zone,
+      dobavljacSifra: supObj.code,
+      dobavljacNaziv: supObj.name,
+      wmsZona: a.zoneShort,
       abc: a.abc,
       trenutnoStanje: stanje,
+      uTranzitu: randInt(0, 300),
       dnevnaProdaja: dnevna,
       daniZalihe: round1(stanje / dnevna),
-      prijedlogNarudzbeKom: prijedlogKom,
-      prijedlogNarudzbePak: prijedlogPak,
-      kolTp: a.kolTp,
-      tpNaPal: a.tpNaPal,
-      euroPalete,
-      tezinaKg,
-      nabavnaCijena: round2(a.price * 0.78),
-      vrijednostKM,
+      predlozenaKolicinaKom: korigovanaKolicinaKom,
+      korigovanaKolicinaKom,
+      komadaUPaketu,
+      komadaUPaleti,
+      brojPaketa,
+      brojPaleta,
+      brutoTezinaKomadaKg,
+      brutoMasaKg,
+      nabavnaCijenaKM,
+      ukupnaVrijednostKM,
     };
   });
 
-  const ukupnoEuroPaleta = round1(items.reduce((s, r) => s + r.euroPalete, 0));
-  const ukupnaTezinaTona = round2(items.reduce((s, r) => s + r.tezinaKg, 0) / 1000);
-  const ukupnaVrijednostKM = round2(items.reduce((s, r) => s + r.vrijednostKM, 0));
+  const ukupnoEuroPaleta = round1(items.reduce((s, r) => s + r.brojPaleta, 0));
+  const ukupnaTezinaTona = round2(items.reduce((s, r) => s + r.brutoMasaKg, 0) / 1000);
+  const ukupnaVrijednostKM = round2(items.reduce((s, r) => s + r.ukupnaVrijednostKM, 0));
   return {
     success: true,
-    dobavljac: dobavljac || "Svi dobavljači",
+    dobavljac: {
+      id: supObj.code,
+      sifra: supObj.code,
+      naziv: supObj.name,
+      minimalniIznosNarudzbeKM: supObj.moq,
+      pragFrankoDostaveKM: supObj.franko,
+      leadTimeDana: supObj.leadTime,
+    },
     items,
     rows: items,
     totalCount: items.length,
@@ -1227,96 +1331,153 @@ export function getDemoNarucivanjeData(dobavljac = "") {
       brojArtikalaNarudzbe: items.length,
       ukupnoEuroPaleta,
       ukupnaTezinaTona,
-      ftlPopunjenostPct: round1(Math.min(100, (ukupnoEuroPaleta % 33 || 30.4) / 33 * 100)),
+      ftlPopunjenostPct: round1(Math.min(100, (ukupnoEuroPaleta / 33) * 100)),
       brojSlepera: Math.max(1, Math.ceil(ukupnoEuroPaleta / 33)),
     },
   };
 }
 
-// 14. Prodaja Pulse & OOS
+// 14. Prodaja Pulse & OOS (100% usklađeno sa prodaja-pulse.json & useDailyPulseState.js)
 export function getDemoProdajaPulseData() {
   const mpStores = DEMO_STORES.filter((s) => s.type === "MP");
-  const oosAlarms = DEMO_ARTICLES.slice(0, 18).map((a, idx) => {
-    const st = mpStores[idx % mpStores.length];
-    const prodajaPrije2 = round2(rand(320, 1950));
+  const daysOfWeek = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
+
+  const dailyPulse = Array.from({ length: 24 }, (_, idx) => {
+    const dayNum = idx + 1;
+    const dStr = `2026-10-${String(dayNum).padStart(2, "0")}`;
+    const dow = (idx + 4) % 7;
+    const mult = dow === 6 ? 1.34 : dow === 5 ? 1.21 : dow === 0 ? 0.56 : 1.0;
+    const promet = round2(1540000 * mult * rand(0.95, 1.06));
+    const kol = Math.round(promet / 3.4);
+    const pal = round1(1680 * mult * rand(0.94, 1.08));
     return {
-      id: `oos_${idx}`,
-      HijerarhijaLabel: `${st.shortName} • ${a.name}`,
+      Datum: dStr,
+      DanUSedmici: dow === 0 ? 7 : dow,
+      NazivDana: daysOfWeek[dow],
+      PrometKM: promet,
+      KolicinaKom: kol,
+      BrojAktivnihObjekata: 42,
+      BrojAktivnihArtikala: randInt(14200, 15800),
+      ProsjecniPrometPoObjektuKM: round2(promet / 42),
+      BrojTuraLDC: randInt(48, 72),
+      BrojNalogaLDC: randInt(620, 940),
+      OtpremljenoPaletaLDC: pal,
+      OtpremljenoKgLDC: Math.round(pal * 465),
+    };
+  });
+
+  const oosAlerts = [];
+  for (let i = 0; i < 48; i++) {
+    const art = DEMO_ARTICLES[i % 16];
+    const st = mpStores[(i * 3) % mpStores.length];
+    const avgQty = round1(rand(14, 95));
+    const loss = round2(avgQty * art.price);
+    const isCrit = i < 16;
+    oosAlerts.push({
+      VPJ: art.vpj,
+      NazivVPJ: `${art.vpj} - LDC Tuzla ${art.zoneName}`,
+      RegionLDC_VPJ: st.region,
       PJ: st.id,
-      NazivPJ: st.name,
-      RegionLDC: st.region,
-      VPJ: a.vpj,
-      Artikal: a.code,
-      NazivArtikla: a.name,
-      WMSZona: a.zone,
-      Prodaja_Prije2Dana: prodajaPrije2,
+      NazivObjekta: st.name,
+      Grad: st.city,
+      Regija: st.region,
+      Artikal: art.code,
+      NazivArtikla: art.name,
+      WMSZona: art.zoneShort,
+      NazivGrupe: art.gr1,
+      Dobavljac: art.supplierName,
+      ProsjecnaDnevnaKolicina: avgQty,
+      ProsjecnaCijena: art.price,
+      ProcijenjeniDnevniGubitakKM: loss,
+      Prodaja_Prije2Dana: round1(avgQty * rand(0.8, 1.3)),
       Prodaja_Jucer: 0,
-      StanjeLDC: randInt(240, 2200),
-      ProcijenjeniDnevniGubitakKM: prodajaPrije2,
-      StatusOOS: idx < 7 ? "KRITIČNI OOS (3d)" : "OOS ALARM (2d)",
-      DaniBezProdaje: idx < 7 ? 3 : 2,
-    };
-  });
+      StatusOOS: isCrit ? "KRITIČNI OOS (3d+)" : "OOS ALARM (2d)",
+      DatumDetekcije: "2026-10-24",
+    });
+  }
 
-  const dailyTrend = Array.from({ length: 14 }, (_, idx) => {
-    const d = String(idx + 2).padStart(2, "0");
-    const dow = ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"][idx % 7];
-    const mult = dow === "Sub" ? 1.32 : dow === "Pet" ? 1.18 : dow === "Ned" ? 0.55 : 1.0;
+  const freshDynamics = DEMO_ARTICLES.filter((a) => a.regime === "Plus" || a.regime === "ViP" || a.regime === "Minus").map((a) => {
+    const rr7 = round1(rand(280, 1450));
+    const zTz = Math.round(rr7 * rand(1.1, 4.8));
+    const zSa = Math.round(rr7 * rand(0.5, 2.4));
+    const totZ = zTz + zSa;
+    const dos = round1(totZ / Math.max(1, rr7));
     return {
-      Datum: `2026-10-${d}`,
-      label: `${d}.10.`,
-      NazivDana: dow,
-      PrometKM: Math.round(1480000 * mult * rand(0.95, 1.06)),
-      BrojRacuna: Math.round(86400 * mult),
-      ProsjecnaKorpaKM: round2(17.1 * rand(0.96, 1.08)),
-      OosAlarma: randInt(14, 29),
-    };
-  });
-
-  const freshHealth = DEMO_ARTICLES.filter((a) => a.regime === "Plus" || a.regime === "ViP").map((a) => {
-    const dos = round1(rand(1.4, 8.5));
-    return {
+      VPJ: a.vpj,
+      NazivVPJ: `${a.vpj} - LDC ${a.zoneName}`,
+      RegionLDC_VPJ: "LDC Tuzla",
       Artikal: a.code,
       NazivArtikla: a.name,
-      Rezim: a.regime,
-      StanjeLDC: randInt(400, 4200),
-      DnevniIzlaz: randInt(280, 950),
+      WMSZona: a.zoneShort,
+      NazivZone: a.zoneName,
+      NazivGrupe: a.gr1,
+      Dobavljac: a.supplierName,
+      DnevniRunRate7D: rr7,
+      DnevniRunRate14D: round1(rr7 * rand(0.92, 1.08)),
+      KolicinaJucer: Math.round(rr7 * rand(0.85, 1.15)),
+      PrometJucer: round2(rr7 * a.price),
+      BrojAktivnihObjekataJucer: randInt(28, 42),
+      ZalihaLDC_Tuzla: zTz,
+      ZalihaLDC_Sarajevo: zSa,
+      UkupnaZalihaLDC: totZ,
       DaniPokrivenostiLDC: dos,
-      StatusZaliheSvjezegPrograma: dos < 2.5 ? "HITNA DOPUNA" : dos < 5 ? "OPTIMALNO" : "RIZIK ROKA",
+      StatusZaliheSvjezegPrograma: dos < 2.2 ? "KRITIČNO (<2d)" : dos < 4.5 ? "OPTIMALNO" : "RIZIK ROKA",
     };
   });
 
-  const dowProfile = ["Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja"].map((d, i) => ({
-    NazivDana: d,
-    ProsjecniPrometKM: Math.round(1450000 * [0.94, 0.91, 0.96, 1.02, 1.21, 1.38, 0.58][i]),
-    WeekendLiftMultiplier: [0.94, 0.91, 0.96, 1.02, 1.21, 1.38, 0.58][i],
-  }));
+  const dowProfiles = ["Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota", "Nedjelja"].map((d, i) => {
+    const mult = [0.94, 0.91, 0.96, 1.02, 1.21, 1.38, 0.58][i];
+    return {
+      DanUSedmici: i + 1,
+      NazivDana: d,
+      ProsjecniPrometKM: Math.round(1520000 * mult),
+      ProsjecnaKolicinaKom: Math.round(448000 * mult),
+      ProsjecnoPaletaLDC: Math.round(1690 * mult),
+      WeekendLiftMultiplier: mult,
+    };
+  });
 
-  const totalLoss = round2(oosAlarms.reduce((s, r) => s + r.ProcijenjeniDnevniGubitakKM, 0));
+  const weekendLifts = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 20).map((s) => {
+    const radni = round2(rand(24000, 68000));
+    const lift = round2(rand(1.18, 1.62));
+    return {
+      PJ: s.id,
+      NazivObjekta: s.name,
+      Grad: s.city,
+      Regija: s.region,
+      ProsjecniPrometRadniDanKM: radni,
+      ProsjecniPrometVikendKM: round2(radni * lift),
+      WeekendLiftMultiplier: lift,
+      DodatnePaleteVikend: randInt(6, 22),
+    };
+  });
+
+  const lastDay = dailyPulse[dailyPulse.length - 1];
+  const totalOosLoss = round2(oosAlerts.reduce((s, r) => s + r.ProcijenjeniDnevniGubitakKM, 0));
 
   return {
     success: true,
     generatedAt: new Date().toISOString(),
     filterScope: "CD_ONLY",
     summary: {
-      ukupniDnevniPrometKM: dailyTrend[dailyTrend.length - 1].PrometKM,
-      prometPromjenaPct: 5.8,
-      brojRacunaDnevno: dailyTrend[dailyTrend.length - 1].BrojRacuna,
-      prosjecnaKorpaKM: dailyTrend[dailyTrend.length - 1].ProsjecnaKorpaKM,
-      brojOosAlarma: oosAlarms.length,
-      brojVpjCentaraOos: 4,
-      brojArtikalaOos: oosAlarms.length,
-      procijenjeniDnevniGubitakKM: totalLoss,
-      svjeziProgramZdravljePct: 94.2,
+      filterScope: "CD_ONLY",
+      datumZadnji: lastDay.Datum,
+      danZadnji: lastDay.NazivDana,
+      prometJucerKM: lastDay.PrometKM,
+      kolicinaJucerKom: lastDay.KolicinaKom,
+      aktivnihObjekata: lastDay.BrojAktivnihObjekata,
+      otpremljenoPaletaLDC: lastDay.OtpremljenoPaletaLDC,
+      brojOosAlarma: oosAlerts.length,
+      brojKriticnihOos: oosAlerts.filter((a) => a.StatusOOS.includes("KRITIČNI")).length,
+      brojVpjCentaraOos: new Set(oosAlerts.map((a) => a.VPJ)).size,
+      brojArtikalaOos: new Set(oosAlerts.map((a) => a.Artikal)).size,
+      procijenjeniDnevniGubitakKM: totalOosLoss,
     },
-    oosAlarms,
-    oos: oosAlarms,
-    dailyTrend,
-    trend: dailyTrend,
-    freshProgram: freshHealth,
-    fresh: freshHealth,
-    dowProfile,
-    weekendLift: dowProfile,
+    dailyPulse,
+    oosAlerts,
+    freshDynamics,
+    dowProfiles,
+    weekendLifts,
   };
 }
 
@@ -1326,8 +1487,8 @@ export function getDemoSimulatorData() {
     const cdBase = Math.round(42000000 * (1.2 - i * 0.1));
     const ambBase = Math.round(cdBase * rand(0.28, 0.55));
     return {
-      id: z.code,
-      zona: z.code,
+      id: z.fullCode,
+      zona: z.fullCode,
       nazivZone: z.name,
       redoslijed: i + 1,
       cdBase,
@@ -1426,41 +1587,60 @@ export function getDemoSimulatorData() {
   };
 }
 
-// 16. OTP (Tehnika & Namještaj)
+// 16. OTP (Tehnika & Namještaj — 100% usklađeno sa otpTableConfig.jsx)
 export function getDemoOtpData(type = "live") {
   const techArts = DEMO_ARTICLES.filter((a) => a.zone === "NEPREHRANA");
   const mpStores = DEMO_STORES.filter((s) => s.type === "MP");
-  const cities = ["Tuzla", "Sarajevo", "Mostar", "Zenica", "Bihać", "Brčko"];
+  const streets = ["Ul. Bosanska 14", "Bulevar Slobode 28", "Ul. Zmaja od Bosne 42", "Ul. Kralja Tvrtka 9", "Ul. Aleja Ljiljana 5", "Ul. Rudarska 19"];
 
   const makeRow = (idx, statusCode) => {
     const art = techArts[idx % techArts.length];
     const st = mpStores[idx % mpStores.length];
+    const drv = DEMO_DRIVERS[idx % DEMO_DRIVERS.length];
     const isTech = art.name.includes("TV") || art.name.includes("Mašina") || art.name.includes("Frižider");
+    const dayStr = String(1 + (idx % 14)).padStart(2, "0");
+    const planDayStr = String(3 + (idx % 14)).padStart(2, "0");
+    const vpjCode = idx % 2 === 0 ? 1022 : 1025;
+    const vpjNaziv = isTech
+      ? `${vpjCode} - OTP ${idx % 2 === 0 ? "Tuzla" : "Sarajevo"} Tehnika`
+      : `${vpjCode + 5} - OTP ${idx % 2 === 0 ? "Tuzla" : "Sarajevo"} Namještaj`;
     return {
       Godina: 2026,
       MPJ: st.id,
       NazivMPJ: st.name,
-      Grad: cities[idx % cities.length],
+      Grad: st.city,
+      GradKupca: st.city,
+      AdresaKupca: `${streets[idx % streets.length]}, ${st.city}`,
+      Kupac: `Kupac #${4800 + idx}`,
+      Telefon: `+387 61 ${randInt(200, 899)}-${randInt(100, 999)}`,
       Predracun: 720400 + idx,
-      Narudzba: 720400 + idx,
+      Narudzba: statusCode === 1 ? 810200 + idx : 0,
       Stavka: 1,
       SifraArtikla: art.code,
       NazivArtikla: art.name,
       Tip: isTech ? "Tehnika" : "Namještaj",
+      TipRobeVPJ: isTech ? "OTP-Tehnika" : "OTP-Namještaj",
+      VPJ: vpjCode,
+      "Šifra - Naziv VPJ": vpjNaziv,
+      mjestoUtovara: vpjNaziv,
       Kolicina: 1,
+      Iznos: art.price,
       VrijednostKM: art.price,
+      NbI: round2(art.price * 0.78),
+      UkupnoNbI: round2(art.price * 0.78),
       Status: statusCode,
-      StatusNaziv:
-        statusCode === 1 ? "Naručeno" :
-        statusCode === 2 ? "U pripremi LDC" :
-        statusCode === 3 ? "Na dostavi" :
-        statusCode === 4 ? "Isporučeno" : "Stornirano",
-      DatumNarudzbe: `2026-10-${String(1 + (idx % 14)).padStart(2, "0")}`,
-      DatumDolaskaUCM: `2026-10-${String(2 + (idx % 13)).padStart(2, "0")}`,
+      Datum: `2026-10-${dayStr}`,
+      DatumNarudzbe: `2026-10-${dayStr}`,
+      DatumDolaskaUCM: statusCode >= 2 ? `2026-10-${dayStr}` : null,
+      PlaniraniDatumIsporukeKupcu: `2026-10-${planDayStr}`,
+      DatumIsporukeKupcu: statusCode === 4 ? `2026-10-${planDayStr}` : null,
       KasnjenjeDana: statusCode < 4 && idx % 6 === 0 ? randInt(2, 6) : 0,
-      Vozilo: DEMO_DRIVERS[idx % DEMO_DRIVERS.length].truck,
-      Kupac: `Kupac #${4800 + idx}`,
-      Kontakt: "+387 61 000-XXX",
+      Vozilo: drv.truck,
+      Vozac1: drv.name,
+      Dostavljeno: statusCode === 4,
+      Naplaceno: statusCode === 4 || idx % 2 === 0,
+      Storno: statusCode === 5,
+      Napomena: idx % 4 === 0 ? "Najaviti 30 min prije dostave" : "Standardna kućna dostava",
     };
   };
 
@@ -1477,87 +1657,139 @@ export function getDemoOtpData(type = "live") {
     };
   }
   if (type === "archive") {
-    const rows = Array.from({ length: 24 }, (_, i) => makeRow(i + 100, i % 6 === 0 ? 5 : 4));
+    const rows = Array.from({ length: 30 }, (_, i) => makeRow(i + 100, i % 6 === 0 ? 5 : 4));
     return { success: true, count: rows.length, hasMore: false, rows, source: "APEX-Demo-OTP-Archive" };
   }
-  const rows = Array.from({ length: 28 }, (_, i) => makeRow(i, (i % 3) + 1));
+  const rows = Array.from({ length: 32 }, (_, i) => makeRow(i, (i % 3) + 1));
   return {
     success: true,
     count: rows.length,
     rows,
     summary: {
       ukupnoNaloga: rows.length,
-      ukupnoKM: round2(rows.reduce((s, r) => s + r.VrijednostKM, 0)),
+      ukupnoKM: round2(rows.reduce((s, r) => s + r.Iznos, 0)),
       kasniCount: rows.filter((r) => r.KasnjenjeDana > 0).length,
     },
     source: "APEX-Demo-OTP-Live",
   };
 }
 
-// 17. ViP 402, ViP KO, Kontrola KO, Zapisnici, Deklarisanje
+// 17. ViP 402 (100% usklađeno sa VIP_402_COLUMNS: Ulaz, Otpis, OU_Pct, Povrat, PU_Pct, POSum, POU_Pct, KO, PO_KO, PO_KO_U_Pct)
+function makeVip402Metrics(ulaz) {
+  const otpis = Math.round(ulaz * rand(0.011, 0.026));
+  const povrat = Math.round(ulaz * rand(0.008, 0.019));
+  const poSum = otpis + povrat;
+  const ko = Math.round(poSum * rand(0.45, 0.78));
+  const poKo = poSum - ko;
+  return {
+    Ulaz: ulaz,
+    Otpis: otpis,
+    OU_Pct: round2((otpis / Math.max(1, ulaz)) * 100),
+    Povrat: povrat,
+    PU_Pct: round2((povrat / Math.max(1, ulaz)) * 100),
+    POSum: poSum,
+    POU_Pct: round2((poSum / Math.max(1, ulaz)) * 100),
+    KO: ko,
+    PO_KO: poKo,
+    PO_KO_U_Pct: round2((poKo / Math.max(1, ulaz)) * 100),
+  };
+}
+
 export function getDemoVip402Data() {
   const months = ["Januar", "Februar", "Mart", "April", "Maj", "Juni", "Juli", "August", "Septembar", "Oktobar"];
-  const monthCd = months.map((m, idx) => ({
-    id: `m_${idx + 1}`,
-    label: `${m} 2026`,
-    UlazKg: randInt(480000, 740000),
-    IzlazKg: randInt(465000, 725000),
-    OdstupanjeKg: randInt(-4200, 2800),
-    UlazKM: randInt(1180000, 1890000),
-    IzlazKM: randInt(1150000, 1840000),
-    RazlikaKM: randInt(-14000, 9500),
-  }));
+  const monthCd = months.map((m, idx) => {
+    const c1 = { id: `m_${idx + 1}_1004`, label: "1004 - LDC Tuzla ViP", isChild: true, ...makeVip402Metrics(randInt(310000, 480000)) };
+    const c2 = { id: `m_${idx + 1}_1013`, label: "1013 - LDC Sarajevo ViP", isChild: true, ...makeVip402Metrics(randInt(190000, 320000)) };
+    const ulaz = c1.Ulaz + c2.Ulaz;
+    const otpis = c1.Otpis + c2.Otpis;
+    const povrat = c1.Povrat + c2.Povrat;
+    const poSum = otpis + povrat;
+    const ko = c1.KO + c2.KO;
+    const poKo = poSum - ko;
+    return {
+      id: `m_${idx + 1}`,
+      rawKey: idx + 1,
+      label: `${m} 2026`,
+      isParent: true,
+      Ulaz: ulaz,
+      Otpis: otpis,
+      OU_Pct: round2((otpis / ulaz) * 100),
+      Povrat: povrat,
+      PU_Pct: round2((povrat / ulaz) * 100),
+      POSum: poSum,
+      POU_Pct: round2((poSum / ulaz) * 100),
+      KO: ko,
+      PO_KO: poKo,
+      PO_KO_U_Pct: round2((poKo / ulaz) * 100),
+      children: [c1, c2],
+    };
+  });
+
   const cdVip = [
-    { id: "1004", label: "1004 - LDC Tuzla ViP", UlazKg: 3420000, IzlazKg: 3392000, OdstupanjeKg: -28000, UlazKM: 8420000, IzlazKM: 8345000, RazlikaKM: -75000 },
-    { id: "1013", label: "1013 - LDC Sarajevo ViP", UlazKg: 2180000, IzlazKg: 2168000, OdstupanjeKg: -12000, UlazKM: 5390000, IzlazKM: 5358000, RazlikaKM: -32000 },
+    { id: "1004", label: "1004 - LDC Tuzla ViP", ...makeVip402Metrics(3820000) },
+    { id: "1013", label: "1013 - LDC Sarajevo ViP", ...makeVip402Metrics(2410000) },
+    { id: "1009", label: "1009 - DC Krajina ViP", ...makeVip402Metrics(740000) },
   ];
-  const mpj = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 15).map((s) => ({
+
+  const mpj = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 20).map((s) => ({
     id: String(s.id),
     label: s.fullName,
-    UlazKg: randInt(42000, 185000),
-    IzlazKg: randInt(41000, 182000),
-    OdstupanjeKg: randInt(-1800, 950),
-    UlazKM: randInt(105000, 440000),
-    IzlazKM: randInt(102000, 435000),
-    RazlikaKM: randInt(-4500, 2200),
+    ...makeVip402Metrics(randInt(85000, 340000)),
   }));
+
   const artikli = DEMO_ARTICLES.filter((a) => a.zone === "VIP").map((a) => ({
     id: a.code,
     label: a.fullName,
-    UlazKg: randInt(180000, 620000),
-    IzlazKg: randInt(176000, 614000),
-    OdstupanjeKg: randInt(-3200, 1400),
-    UlazKM: randInt(420000, 1480000),
-    IzlazKM: randInt(412000, 1465000),
-    RazlikaKM: randInt(-9200, 3800),
+    ...makeVip402Metrics(randInt(240000, 1120000)),
   }));
+
+  const totalUlaz = cdVip.reduce((s, r) => s + r.Ulaz, 0);
+  const totalOtpis = cdVip.reduce((s, r) => s + r.Otpis, 0);
+  const totalPovrat = cdVip.reduce((s, r) => s + r.Povrat, 0);
+  const totalPOSum = totalOtpis + totalPovrat;
+  const totalKO = cdVip.reduce((s, r) => s + r.KO, 0);
+  const totalPOKO = totalPOSum - totalKO;
   const total = {
+    id: "total",
     label: "Ukupno",
-    UlazKg: 5600000,
-    IzlazKg: 5560000,
-    OdstupanjeKg: -40000,
-    UlazKM: 13810000,
-    IzlazKM: 13703000,
-    RazlikaKM: -107000,
+    Ulaz: totalUlaz,
+    Otpis: totalOtpis,
+    OU_Pct: round2((totalOtpis / totalUlaz) * 100),
+    Povrat: totalPovrat,
+    PU_Pct: round2((totalPovrat / totalUlaz) * 100),
+    POSum: totalPOSum,
+    POU_Pct: round2((totalPOSum / totalUlaz) * 100),
+    KO: totalKO,
+    PO_KO: totalPOKO,
+    PO_KO_U_Pct: round2((totalPOKO / totalUlaz) * 100),
   };
+
   return {
     success: true,
-    data: { monthCd, cdVip, mpj, artikli, total },
+    data: { monthCd, cdVip, mpj, artikli, total, maxDate: "2026-10-15" },
     maxDate: "2026-10-15",
     source: "APEX-Demo-ViP402",
   };
 }
 
+// 18. ViP-KO (100% usklađeno sa VipKoPage.jsx: DobavljacNaziv, StatusKO, VPJKr, BrojKALK)
 export function getDemoVipKoData() {
   const rows = DEMO_SUPPLIERS.slice(0, 8).flatMap((s, si) =>
-    [0, 1].map((j) => {
+    [0, 1, 2].map((j) => {
       const art = DEMO_ARTICLES[(si * 2 + j) % DEMO_ARTICLES.length];
-      const visakKg = j === 0 ? randInt(12, 180) : 0;
-      const manjakKg = j === 1 ? randInt(15, 240) : 0;
+      const visakKg = j === 0 ? randInt(18, 220) : 0;
+      const manjakKg = j !== 0 ? randInt(25, 310) : 0;
       const vmKM = round2((visakKg - manjakKg) * art.price);
-      const upl = round2(Math.abs(vmKM) * 0.78);
+      const kreiranKo = round2(Math.abs(vmKM));
+      const upl = j === 0 ? kreiranKo : round2(kreiranKo * 0.72);
+      const statusKo = j === 0 ? "Zatvoreno / Naplaćeno" : j === 1 ? "U obradi KO" : "Otvoreno";
+      const brojKalk = `KL-2026-${9100 + si * 10 + j}`;
       return {
-        "Broj KALK": `KL-2026-${9100 + si * 10 + j}`,
+        DobavljacNaziv: `${s.code} - ${s.name}`,
+        StatusKO: statusKo,
+        VPJKr: `${art.vpj} - LDC ${si % 2 === 0 ? "Tuzla" : "Sarajevo"}`,
+        BrojKALK: brojKalk,
+        "Broj KALK": brojKalk,
         "Datum KALK": `2026-10-${String(2 + si).padStart(2, "0")}`,
         "Tip KALK": "402",
         "Konto KALK": "1320",
@@ -1568,31 +1800,43 @@ export function getDemoVipKoData() {
         Stavka: j + 1,
         Artikal: art.code,
         "Šifra - Naziv Artikla": art.fullName,
-        GrupaID: art.zone,
-        "Status KO": j === 0 ? "Riješeno" : "Otvoreno",
+        GrupaID: art.zoneShort,
+        "Status KO": statusKo,
         VisakKg: visakKg,
         ManjakKg: manjakKg,
         KoKg: visakKg - manjakKg,
         VisakManjakKM: vmKM,
-        KreiranKO: Math.abs(vmKM),
+        KreiranKO: kreiranKo,
         UplacenoKM: upl,
-        RazlikaKM: round2(Math.abs(vmKM) - upl),
+        RazlikaKM: round2(kreiranKo - upl),
       };
     })
   );
-  const kpis = {
+  const totalVM = round2(rows.reduce((a, b) => a + b.VisakManjakKM, 0));
+  const totalKO = round2(rows.reduce((a, b) => a + b.KreiranKO, 0));
+  const totalUpl = round2(rows.reduce((a, b) => a + b.UplacenoKM, 0));
+  const totalRaz = round2(rows.reduce((a, b) => a + b.RazlikaKM, 0));
+  const totalRow = {
+    label: "Ukupno",
     VisakKg: rows.reduce((a, b) => a + b.VisakKg, 0),
     ManjakKg: rows.reduce((a, b) => a + b.ManjakKg, 0),
-    VisakManjakKM: round2(rows.reduce((a, b) => a + b.VisakManjakKM, 0)),
-    UplacenoKM: round2(rows.reduce((a, b) => a + b.UplacenoKM, 0)),
-    RazlikaKM: round2(rows.reduce((a, b) => a + b.RazlikaKM, 0)),
+    KoKg: rows.reduce((a, b) => a + b.KoKg, 0),
+    VisakManjakKM: totalVM,
+    KreiranKO: totalKO,
+    UplacenoKM: totalUpl,
+    RazlikaKM: totalRaz,
   };
   return {
     success: true,
     data: rows,
-    kpis,
-    total: { ...kpis, label: "Ukupno" },
-    totalRow: { ...kpis, label: "Ukupno" },
+    kpis: {
+      TotalVisakManjak: totalVM,
+      TotalKreiranKO: totalKO,
+      TotalRazlika: totalRaz,
+      ...totalRow,
+    },
+    total: totalRow,
+    totalRow,
     maxDate: "2026-10-15",
     source: "APEX-Demo-ViPKO",
   };
@@ -1638,91 +1882,167 @@ export function getDemoKontrolaKoData() {
   };
 }
 
+// 19. Zapisnici (100% usklađeno sa ZapisniciPage.jsx: vpjList, rawCross { ambRoba, razlog, vpj, stavki, kolicina, nv }, pjList, artikalList)
 export function getDemoZapisniciData() {
-  const razlozi = ["Manjak pri prijemu", "Oštećena ambalaža", "Kratak rok trajanja", "Zamjena artikla", "Pogrešna deklaracija"];
-  const rawCross = DEMO_ARTICLES.slice(0, 18).map((a, i) => {
-    const st = DEMO_STORES[i % 20];
-    const kol = randInt(4, 120);
+  const vpjList = ["1001 TZ-Preh", "1004 TZ-ViP", "1005 TZ-Svj", "1011 TZ-Min", "1024 SA-LDC"];
+  const razlozi = [
+    "Manjak pri prijemu",
+    "Oštećena ambalaža",
+    "Kratak rok trajanja",
+    "Zamjena artikla",
+    "Višak na isporuci",
+    "Pogrešna deklaracija",
+  ];
+  const rawCross = [];
+  for (const ambRoba of ["Roba", "Amb"]) {
+    for (const razlog of razlozi) {
+      for (const vpj of vpjList) {
+        if (ambRoba === "Amb" && (razlog === "Kratak rok trajanja" || razlog === "Pogrešna deklaracija")) continue;
+        const stavki = randInt(2, 18);
+        const kolicina = stavki * randInt(4, 24);
+        const nv = round2(kolicina * (ambRoba === "Amb" ? 6.5 : rand(4.2, 18.5)));
+        rawCross.push({ ambRoba, razlog, vpj, stavki, kolicina, nv });
+      }
+    }
+  }
+  const pjList = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 20).map((s) => {
+    const stavki = randInt(4, 28);
+    const kolicina = stavki * randInt(6, 18);
     return {
-      KzFpj: st.id,
-      "Dobavljač": a.supplierName,
-      "MPJ-Du": st.fullName,
-      "VPJ-Du": `${a.vpj} - LDC Tuzla`,
-      Kalkulacija: `ZAP-2026-${5100 + i}`,
-      Datum: `2026-10-${String(1 + (i % 14)).padStart(2, "0")}`,
-      Napomena: "Automatski evidentiran zapisnik na prijemnoj rampi",
-      Razlog: razlozi[i % razlozi.length],
-      "Amb/Roba": i % 4 === 0 ? "Ambalaža" : "Roba",
-      Korisnik: DEMO_PICKERS[i % DEMO_PICKERS.length],
-      Artikal: a.fullName,
-      "Količina": kol,
-      NV: round2(kol * a.price * 0.78),
+      name: s.fullName,
+      stavki,
+      kolicina,
+      nv: round2(kolicina * rand(5.5, 14.2)),
     };
-  });
+  }).sort((a, b) => b.nv - a.nv);
+
+  const artikalList = DEMO_ARTICLES.slice(0, 20).map((a) => {
+    const stavki = randInt(3, 19);
+    const kolicina = stavki * randInt(5, 22);
+    return {
+      name: a.fullName,
+      stavki,
+      kolicina,
+      nv: round2(kolicina * a.price * 0.78),
+    };
+  }).sort((a, b) => b.nv - a.nv);
+
   return {
     success: true,
     data: {
       rawCross,
-      vpjList: [
-        { label: "1001 - LDC Tuzla", count: 8, NV: 12450 },
-        { label: "1005 - LDC Tuzla Svježe", count: 6, NV: 9820 },
-        { label: "1024 - LDC Sarajevo", count: 4, NV: 6410 },
-      ],
-      ambRobaList: [
-        { label: "Roba", count: 14, NV: 24180 },
-        { label: "Ambalaža", count: 4, NV: 4500 },
-      ],
-      razlogList: razlozi.map((r, i) => ({ label: r, count: 3 + (i % 3), NV: randInt(2800, 9600) })),
-      pjList: DEMO_STORES.slice(0, 10).map((s) => ({ label: s.fullName, count: randInt(1, 5), NV: randInt(900, 4800) })),
+      vpjList,
+      ambRobaList: ["Roba", "Amb"],
+      razlogList: razlozi,
+      pjList,
+      artikalList,
+      maxDate: "2026-10-15",
     },
     maxDate: "2026-10-15",
   };
 }
 
+// 20. Deklarisanje (100% usklađeno sa DeklarisanjePage.jsx)
 export function getDemoDeklarisanjeData() {
-  const rows = DEMO_ARTICLES.slice(0, 16).map((a, i) => {
-    const kol = randInt(1200, 9800);
-    const min = randInt(45, 210);
+  const lokacije = ["LDC Tuzla — Linija 1", "LDC Tuzla — Linija 2", "LDC Sarajevo — Sektor A"];
+  const grupovodje = ["A. Softić", "D. Kovačević", "M. Hasanović"];
+  const rows = DEMO_ARTICLES.slice(0, 24).map((a, i) => {
+    const kol = randInt(1400, 9800);
+    const min = randInt(55, 240);
     const komH = Math.round((kol / min) * 60);
+    const ucinak = round1((komH / 1800) * 100);
     return {
       Datum: `2026-10-${String(1 + (i % 14)).padStart(2, "0")}`,
-      "Lokacija Deklarisanja": i % 2 === 0 ? "LDC Tuzla — Sektor B" : "LDC Sarajevo — Sektor A",
-      "Grupovođa": i % 2 === 0 ? "A. Softić" : "D. Kovačević",
+      "Lokacija Deklarisanja": lokacije[i % lokacije.length],
+      "Grupovođa": grupovodje[i % grupovodje.length],
       Deklarant: DEMO_PICKERS[i % DEMO_PICKERS.length],
       "Angažman": i % 3 === 0 ? "Eksterni tim" : "Interni tim",
       Artikal: a.code,
       "Šifra - Naziv Artikla": a.fullName,
+      "Gr.1": a.gr1,
+      "Gr.3": a.gr3,
       Frekvencija: randInt(1, 6),
       Kolicina: kol,
       VrijemeMin: min,
       KomH: komH,
-      Kompleksnost: i % 3 === 0 ? "Visoka" : "Standard",
-      Ucinak: round1((komH / 1800) * 100),
-      VrijednostPlus: round2(kol * 0.04),
-      VrijednostMinus: round2(kol * 0.005),
-      VrijednostTotal: round2(kol * 0.035),
+      Kompleksnost: randInt(1, 4),
+      Ucinak: ucinak,
+      VrijednostPlus: round2(kol * 0.045),
+      VrijednostMinus: round2(kol * 0.006),
+      VrijednostTotal: round2(kol * 0.039),
       "Očekivani kom/h": 1800,
     };
   });
   const totalKol = rows.reduce((s, r) => s + r.Kolicina, 0);
   const totalMin = rows.reduce((s, r) => s + r.VrijemeMin, 0);
-  const kpis = {
-    totalKolicina: totalKol,
-    totalVrijemeMin: totalMin,
-    avgKomH: Math.round((totalKol / totalMin) * 60),
-    avgUcinak: 106.4,
-    totalVrijednost: round2(rows.reduce((s, r) => s + r.VrijednostTotal, 0)),
+  const totalVrijednost = round2(rows.reduce((s, r) => s + r.VrijednostTotal, 0));
+  const avgKomH = Math.round((totalKol / totalMin) * 60);
+  const avgUcinak = round1(rows.reduce((s, r) => s + r.Ucinak, 0) / rows.length);
+  const totalRow = {
+    label: "Ukupno",
+    Frekvencija: rows.reduce((s, r) => s + r.Frekvencija, 0),
+    Kolicina: totalKol,
+    VrijemeMin: totalMin,
+    KomH: avgKomH,
+    Kompleksnost: 2,
+    Ucinak: avgUcinak,
+    VrijednostPlus: round2(rows.reduce((s, r) => s + r.VrijednostPlus, 0)),
+    VrijednostMinus: round2(rows.reduce((s, r) => s + r.VrijednostMinus, 0)),
+    VrijednostTotal: totalVrijednost,
   };
   return {
     success: true,
     data: rows,
-    kpis,
-    total: { label: "Ukupno", Kolicina: totalKol, VrijemeMin: totalMin, KomH: kpis.avgKomH, Ucinak: kpis.avgUcinak },
-    totalRow: { label: "Ukupno", Kolicina: totalKol, VrijemeMin: totalMin, KomH: kpis.avgKomH, Ucinak: kpis.avgUcinak },
+    kpis: {
+      TotalKolicina: totalKol,
+      AvgUcinak: avgUcinak,
+      TotalVrijednost: totalVrijednost,
+    },
+    total: totalRow,
+    totalRow,
+    maxDate: "2026-10-15",
   };
 }
 
-// 18. TV Komandni Centar
+// 21. Distribution Plan (100% usklađeno sa distribution-plan.json)
+export function getDemoDistributionPlan() {
+  const programs = [
+    { program: "Prehrana & Pića", regime: "Ambijent", zone: "P", source: "1001" },
+    { program: "Svježe & Mliječno", regime: "Plus (+4°C)", zone: "S", source: "1005" },
+    { program: "Voće i Povrće", regime: "ViP (+8°C)", zone: "V", source: "1004" },
+    { program: "Zamrznuti Program", regime: "Minus (-18°C)", zone: "Z", source: "1011" },
+  ];
+  const rows = [];
+  let idx = 1;
+  DEMO_STORES.filter((s) => s.type === "MP").forEach((s) => {
+    programs.forEach((p, pi) => {
+      const freq = pi === 0 ? 5 : pi === 1 ? 6 : pi === 2 ? 6 : 2;
+      rows.push({
+        id: `dp-${idx++}`,
+        ldc: s.region,
+        pjCode: s.id,
+        pjName: s.name,
+        pjFull: s.fullName,
+        city: s.city,
+        route: `R-${s.skrLdc}-${String((s.id % 12) + 1).padStart(2, "0")}`,
+        source: p.source,
+        regime: p.regime,
+        zone: p.zone,
+        program: p.program,
+        pon: freq >= 5 ? "06:00" : "-",
+        uto: freq >= 2 ? "06:30" : "-",
+        sri: freq >= 5 ? "06:00" : "-",
+        cet: freq >= 5 ? "06:30" : "-",
+        pet: freq >= 2 ? "06:00" : "-",
+        sub: freq >= 6 ? "07:00" : "-",
+        weeklyFrequency: freq,
+      });
+    });
+  });
+  return rows;
+}
+
+// 22. TV Komandni Centar
 export function getDemoTvData() {
   const dailyTrend = Array.from({ length: 14 }, (_, idx) => {
     const d = String(idx + 2).padStart(2, "0");

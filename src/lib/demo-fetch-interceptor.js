@@ -22,6 +22,7 @@ import {
   getDemoTslData,
   getDemoOtpremaData,
   getDemoZaliheData,
+  getDemoZaliheDetail,
   getDemoNarucivanjeData,
   getDemoProdajaPulseData,
   getDemoSimulatorData,
@@ -31,6 +32,7 @@ import {
   getDemoKontrolaKoData,
   getDemoZapisniciData,
   getDemoDeklarisanjeData,
+  getDemoDistributionPlan,
   getDemoTvData,
 } from "@/lib/demo-synthetic-data";
 
@@ -77,21 +79,7 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
     return jsonResponse(PATCH_NOTE_GROUPS);
   }
   if (pathname === "/data/distribution-plan.json") {
-    const list = Object.values(DISTRIBUTION_PLAN_BY_PJ).map((d, idx) => ({
-      id: `plan-${d.pj}`,
-      pj: d.pj,
-      nazivPJ: DEMO_STORES.find((s) => s.id === d.pj)?.name || `Apex PJ ${d.pj}`,
-      regija: d.regija,
-      hub: d.hub,
-      frekvencija: d.frekvencija,
-      prehrana: d.prehrana,
-      svjeze: d.svjeze,
-      vip: d.vip,
-      zaledjeno: d.zaledjeno,
-      neprehrana: d.neprehrana,
-      order: idx + 1,
-    }));
-    return jsonResponse(list);
+    return jsonResponse(getDemoDistributionPlan());
   }
   if (pathname === "/data/wms-matrix.json") {
     return jsonResponse(getDemoWmsData());
@@ -265,6 +253,10 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
     return jsonResponse(getDemoOtpremaData());
   }
   if (pathname === "/api/matrix/zalihe") {
+    const artikalId = searchParams.get("artikalId");
+    if (artikalId) {
+      return jsonResponse(getDemoZaliheDetail(artikalId));
+    }
     return jsonResponse(getDemoZaliheData());
   }
   if (pathname === "/api/matrix/narucivanje") {
@@ -314,7 +306,7 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
     if (method === "PUT") {
       return jsonResponse({ success: true, message: "Demo izmjena plana distribucije spremljena lokalno." });
     }
-    return jsonResponse(Object.values(DISTRIBUTION_PLAN_BY_PJ));
+    return jsonResponse(getDemoDistributionPlan());
   }
 
   // --- Admin, System, PBI & Patchnotes endpoints ---

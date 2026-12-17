@@ -9,6 +9,7 @@ if (typeof window !== "undefined") {
   installDemoFetchInterceptor();
 }
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
+import { LanguageProvider } from "@/lib/i18n-context";
 import { AuthProvider } from "@/lib/auth-context";
 import { PermissionsProvider } from "@/lib/permissions-context";
 import { NotificationsProvider } from "@/lib/notifications-context";
@@ -36,7 +37,8 @@ export function Providers({ children, initialSession = null }) {
     <AuthProvider initialSession={initialSession}>
       <PermissionsProvider>
         <ThemeProvider>
-          <TooltipProvider delayDuration={150}>
+          <LanguageProvider>
+            <TooltipProvider delayDuration={150}>
             <NotificationsProvider>
               <AuthGuard>
                 <NavigationProvider>
@@ -51,7 +53,8 @@ export function Providers({ children, initialSession = null }) {
                 </NavigationProvider>
               </AuthGuard>
             </NotificationsProvider>
-          </TooltipProvider>
+            </TooltipProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </PermissionsProvider>
     </AuthProvider>

@@ -16,8 +16,10 @@ import {
   Sparkles,
   Bell,
   X,
+  Globe,
 } from "lucide-react";
 import { useTheme } from "@/lib/theme-context";
+import { useLanguage } from "@/lib/i18n-context";
 import { useAuth } from "@/lib/auth-context";
 import { useRefresh } from "@/lib/refresh-context";
 import { HealthPopover } from "@/components/HealthPopover";
@@ -32,6 +34,7 @@ import { getModuleChanges } from "@/lib/module-changes";
 export function Header({ onOpenMobile, onOpenCommandPalette }) {
   const pathname = usePathname();
   const { toggleTheme, isDark } = useTheme();
+  const { lang, setLang } = useLanguage();
   const { user, role, isAuthenticated } = useAuth();
   const { isRefreshing, triggerRefresh, healthStatus } = useRefresh();
   const { getRouteInfo: getDynamicRouteInfo, navItems, siteConfig } = useNavigation();
@@ -143,6 +146,40 @@ export function Header({ onOpenMobile, onOpenCommandPalette }) {
 
         {/* Desno: 5 jasnih, mirnih sistemskih akcija */}
         <div className="flex items-center gap-1.5 flex-shrink-0">
+          {/* 0. Odabir jezika (BS / EN) */}
+          <div
+            data-no-translate="true"
+            role="group"
+            aria-label="Language switcher (BS / EN)"
+            className="inline-flex items-center h-8 p-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/80 shrink-0"
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1 hidden sm:inline-block" />
+            <button
+              type="button"
+              onClick={() => setLang("bs")}
+              className={`h-6 px-2 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
+                lang === "bs"
+                  ? "bg-sky-600 text-white shadow-sm"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+              title="Bosanski jezik"
+            >
+              BS
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`h-6 px-2 rounded-md text-[10.5px] font-mono font-bold transition-colors cursor-pointer ${
+                lang === "en"
+                  ? "bg-sky-600 text-white shadow-sm"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+              title="English language"
+            >
+              EN
+            </button>
+          </div>
+
           {/* 1. Brza pretraga & Command Palette (Ctrl+K) — dostupna i na mobitelu */}
           <button
             type="button"
