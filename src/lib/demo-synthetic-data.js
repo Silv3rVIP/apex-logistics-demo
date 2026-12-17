@@ -1129,27 +1129,40 @@ export function getDemoTslData() {
   };
 }
 
-// 11. Otprema & Rute
+// 11. Otprema & Rute (100% usklađeno sa api/matrix/otprema/route.js)
 export function getDemoOtpremaData() {
   const mpStores = DEMO_STORES.filter((s) => s.type === "MP");
+  const statusCodes = ["U_TRANZITU", "ISPORUCENO", "UTOVAR", "KASNJENJE"];
   const routes = DEMO_DRIVERS.flatMap((drv, idx) =>
     [0, 1].map((shift) => {
       const dest1 = mpStores[(idx * 2 + shift) % mpStores.length];
       const dest2 = mpStores[(idx * 2 + shift + 5) % mpStores.length];
-      const pal = randInt(20, 33);
+      const pal = randInt(22, 33);
+      const capPal = 33;
       const km = Math.round((dest1.distKm + dest2.distKm) * 1.15);
-      const statusList = ["U tranzitu", "Isporučeno", "Utovar u toku", "Planirano"];
+      const ukupnaTezinaKg = Math.round(pal * rand(440, 560));
+      const kapacitetTezineKg = 24000;
+      const iskoristivostTezinePct = round1((ukupnaTezinaKg / kapacitetTezineKg) * 100);
+      const statusTure = statusCodes[(idx + shift) % statusCodes.length];
+      const pal1 = Math.round(pal * 0.55);
+      const pal2 = pal - pal1;
+      const kasnjenjeMinuta = statusTure === "KASNJENJE" ? randInt(22, 45) : 0;
       return {
         turaID: `TR-26-${3100 + idx * 10 + shift}`,
-        datum: "2026-10-15",
+        datum: "2026-10-18",
         polaznoSkladisteNaziv: idx % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
+        prevoznik: drv.carrier,
         voziloRegistracija: drv.truck,
         vozacImePrezime: drv.name,
         rampaBroj: `R-${String((idx % 12) + 1).padStart(2, "0")}`,
         ukupnoPaleta: pal,
-        iskoristivostPaletaPct: round1((pal / 33) * 100),
-        statusTure: statusList[(idx + shift) % statusList.length],
-        kasnjenjeMinuta: idx % 5 === 0 ? randInt(12, 35) : 0,
+        kapacitetPaleta: capPal,
+        iskoristivostPaletaPct: round1((pal / capPal) * 100),
+        ukupnaTezinaKg,
+        kapacitetTezineKg,
+        iskoristivostTezinePct,
+        statusTure,
+        kasnjenjeMinuta,
         "Pređeni km": km,
         "Utrošeno Goriva": round1(km * 0.31),
         "Troškovi Vozača": round2(rand(45, 95)),
@@ -1165,51 +1178,95 @@ export function getDemoOtpremaData() {
         "Preh 1001": Math.round(pal * 0.5),
         "Voće 1004": Math.round(pal * 0.25),
         "Meso 1002": pal - Math.round(pal * 0.75),
+        stavke: [
+          {
+            mpjID: dest1.id,
+            mpjNaziv: dest1.name,
+            grad: dest1.city,
+            prenosnicaBroj: `PL-26-${4100 + idx * 2}`,
+            brojPaleta: pal1,
+            statusIstovara: statusTure === "ISPORUCENO" ? "ISPORUCENO" : "ISTOVAR_U_TOKU",
+            lat: dest1.lat,
+            lng: dest1.lng,
+          },
+          {
+            mpjID: dest2.id,
+            mpjNaziv: dest2.name,
+            grad: dest2.city,
+            prenosnicaBroj: `PL-26-${4101 + idx * 2}`,
+            brojPaleta: pal2,
+            statusIstovara: statusTure === "ISPORUCENO" ? "ISPORUCENO" : "NA_PUTU",
+            lat: dest2.lat,
+            lng: dest2.lng,
+          },
+        ],
         stops: [
-          { pj: dest1.id, naziv: dest1.name, grad: dest1.city, lat: dest1.lat, lng: dest1.lng, palete: Math.round(pal * 0.55) },
-          { pj: dest2.id, naziv: dest2.name, grad: dest2.city, lat: dest2.lat, lng: dest2.lng, palete: pal - Math.round(pal * 0.55) },
+          { pj: dest1.id, naziv: dest1.name, grad: dest1.city, lat: dest1.lat, lng: dest1.lng, palete: pal1 },
+          { pj: dest2.id, naziv: dest2.name, grad: dest2.city, lat: dest2.lat, lng: dest2.lng, palete: pal2 },
         ],
       };
     })
   );
 
+  const avgPal = round1(routes.reduce((s, r) => s + r.iskoristivostPaletaPct, 0) / routes.length);
+  const avgWt = round1(routes.reduce((s, r) => s + r.iskoristivostTezinePct, 0) / routes.length);
   return {
     success: true,
     routes,
     totalCount: routes.length,
     summary: {
       ukupnoTura: routes.length,
+      aktivnihVozila: routes.filter((r) => r.statusTure === "U_TRANZITU" || r.statusTure === "UTOVAR").length,
+      prosjecnaPopunjenostPaletaPct: avgPal,
+      prosjecnaPopunjenostTezinePct: avgWt,
+      prosjecnaIskoristivostPct: avgPal,
+      otifIndeksPct: 97.6,
+      otifPct: 97.6,
+      brojTuraSaKasnjenjem: routes.filter((r) => r.statusTure === "KASNJENJE").length,
+      ukupnoIsporucenoPaleta: routes.reduce((s, r) => s + r.ukupnoPaleta, 0),
       ukupnoPaleta: routes.reduce((s, r) => s + r.ukupnoPaleta, 0),
-      prosjecnaIskoristivostPct: round1(routes.reduce((s, r) => s + r.iskoristivostPaletaPct, 0) / routes.length),
-      otifPct: 98.1,
       ukupnoKm: routes.reduce((s, r) => s + r["Pređeni km"], 0),
+      zadnjaSinhronizacija: "16:45",
     },
   };
 }
 
-// 12. Zalihe + Detail Drawer
+// 12. Zalihe + Detail Drawer (100% usklađeno sa api/matrix/zalihe/route.js)
 export function getDemoZaliheData() {
   const items = DEMO_ARTICLES.map((a, idx) => {
     const dnevna = round1(rand(22, 240));
     const dos = idx % 6 === 0 ? randInt(1, 4) : idx % 5 === 0 ? randInt(48, 120) : randInt(10, 32);
     const stanje = Math.round(dnevna * dos);
+    const nabavnaVrijednost = round2(stanje * a.price * 0.78);
+    const statusZalihe = dos <= 5 ? "DEFICIT" : dos >= 65 ? "MRTVA" : dos >= 45 ? "VISAK" : "OPTIMALNO";
     const status = dos <= 5 ? "KRITIČNO" : dos >= 45 ? "VIŠAK" : "OPTIMALNO";
+    const whName = idx % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo";
     return {
       artikal: a.code,
       nazivArtikla: a.name,
-      skladiste: idx % 2 === 0 ? "LDC Tuzla" : "LDC Sarajevo",
+      skladiste: whName,
+      skladisteID: a.vpj,
+      skladisteNaziv: `${a.vpj} - ${whName}`,
+      vpj: a.vpj,
       VPJ: a.vpj,
       zona: a.zoneName,
+      wmsZona: a.regime === "Minus" ? "Smrznuto (-18°C)" : a.regime === "Plus" ? "Hlađeno / Svježe" : a.regime === "ViP" ? "ViP Svježe" : "Ambijent",
+      klasifikacija: a.gr1,
       abc: a.abc,
+      abcKlasa: a.abc,
       stanje,
       stanjeKolicina: stanje,
       raspolozivoKolicina: Math.round(stanje * 0.92),
       dnevnaPotrosnja: dnevna,
       dnevnaPotrosnja30d: dnevna,
+      dos,
       daniPokrivenosti: dos,
+      daniDoIsteka: a.regime === "Plus" || a.regime === "ViP" ? randInt(8, 28) : randInt(90, 340),
       status,
+      statusZalihe,
       Cijena: a.price,
-      vrijednost: round2(stanje * a.price * 0.78),
+      vrijednost: nabavnaVrijednost,
+      nabavnaVrijednost,
       Konto: "1320",
       zadnjiIzlaz: "2026-10-14",
       minimalnaZaliha: Math.round(dnevna * 7),
@@ -1220,10 +1277,17 @@ export function getDemoZaliheData() {
       leadTimeDana: randInt(2, 7),
       sigurnosnaZaliha: Math.round(dnevna * 5),
       tackaNarucivanja: Math.round(dnevna * 10),
+      dobavljac: a.supplierName,
       dobavljacNaziv: a.supplierName,
       barkod: a.barcode,
     };
   });
+
+  const totalVal = Math.round(items.reduce((s, r) => s + r.nabavnaVrijednost, 0));
+  const avgDos = round1(items.reduce((s, r) => s + r.dos, 0) / items.length);
+  const deficitCount = items.filter((r) => r.statusZalihe === "DEFICIT").length;
+  const deadVal = Math.round(items.filter((r) => r.statusZalihe === "VISAK" || r.statusZalihe === "MRTVA").reduce((s, r) => s + r.nabavnaVrijednost, 0));
+  const expiringCount = items.filter((r) => r.daniDoIsteka <= 30 || r.statusZalihe === "MRTVA").length;
 
   return {
     success: true,
@@ -1231,12 +1295,18 @@ export function getDemoZaliheData() {
     rows: items,
     totalCount: items.length,
     summary: {
+      ukupnaNabavnaVrijednostKM: totalVal,
+      prosjecniDos: avgDos,
+      brojDeficitnihArtikala: deficitCount,
+      vrijednostMrtvihZalihaKM: deadVal,
+      brojArtikalaPredIstekRoka: expiringCount,
+      zadnjaSinhronizacija: "16:45",
       ukupnoArtikala: items.length,
-      ukupnaVrijednostKM: round2(items.reduce((s, r) => s + r.vrijednost, 0)),
-      kriticniOosCount: items.filter((r) => r.status === "KRITIČNO").length,
-      visakZaliheCount: items.filter((r) => r.status === "VIŠAK").length,
-      optimalniCount: items.filter((r) => r.status === "OPTIMALNO").length,
-      prosjecanDos: round1(items.reduce((s, r) => s + r.daniPokrivenosti, 0) / items.length),
+      ukupnaVrijednostKM: totalVal,
+      kriticniOosCount: deficitCount,
+      visakZaliheCount: items.filter((r) => r.statusZalihe === "VISAK").length,
+      optimalniCount: items.filter((r) => r.statusZalihe === "OPTIMALNO").length,
+      prosjecanDos: avgDos,
     },
     limit: 500,
     offset: 0,
@@ -1261,7 +1331,7 @@ export function getDemoZaliheDetail(artikalId) {
   return { success: true, artikal: target, trendHistory, locationDistribution };
 }
 
-// 13. Pametno Naručivanje & FTL (100% usklađeno sa PametnoNarucivanjePage.jsx)
+// 13. Pametno Naručivanje & FTL (100% usklađeno sa api/matrix/narucivanje/route.js)
 export function getDemoNarucivanjeData(dobavljacParam = "") {
   const supObj =
     DEMO_SUPPLIERS.find(
@@ -1273,10 +1343,12 @@ export function getDemoNarucivanjeData(dobavljacParam = "") {
   const matching = DEMO_ARTICLES.filter((a) => a.supplierCode === supObj.code);
   const source = matching.length >= 6 ? matching : DEMO_ARTICLES.slice(0, 14);
 
-  const items = source.map((a) => {
+  const items = source.map((a, idx) => {
     const dnevna = round1(rand(45, 220));
-    const stanje = Math.round(dnevna * rand(2.5, 9.5));
+    const dosTrenutni = round1(rand(2.4, 11.5));
+    const stanje = Math.round(dnevna * dosTrenutni);
     const komadaUPaketu = a.kolTp;
+    const paketaUPaleti = a.tpNaPal;
     const komadaUPaleti = a.kolTp * a.tpNaPal;
     const rawNeed = Math.max(komadaUPaketu * 12, Math.round(dnevna * 16 - stanje));
     const korigovanaKolicinaKom = Math.ceil(rawNeed / komadaUPaketu) * komadaUPaketu;
@@ -1286,39 +1358,63 @@ export function getDemoNarucivanjeData(dobavljacParam = "") {
     const brutoMasaKg = Math.round(korigovanaKolicinaKom * brutoTezinaKomadaKg);
     const nabavnaCijenaKM = round2(a.price * 0.78);
     const ukupnaVrijednostKM = round2(korigovanaKolicinaKom * nabavnaCijenaKM);
+    const stockoutDate = new Date(Date.now() + Math.max(1, Math.floor(dosTrenutni)) * 86400000).toISOString().slice(0, 10);
+    const statusHitnosti = dosTrenutni <= 4 ? "HITNO" : dosTrenutni <= 8 ? "POTREBNO" : "PREVENTIVNO";
     return {
       artikal: a.code,
       naziv: a.name,
+      nazivArtikla: a.name,
+      barCode: a.barcode,
       dobavljacSifra: supObj.code,
+      dobavljac: supObj.name,
       dobavljacNaziv: supObj.name,
       wmsZona: a.zoneShort,
       abc: a.abc,
+      abcKlasa: a.abc,
+      AbcClass: a.abc,
+      trenutnaZalihaLDC: stanje,
+      stanjeLdc: stanje,
       trenutnoStanje: stanje,
       uTranzitu: randInt(0, 300),
+      prosjecnaDnevnaProdaja: dnevna,
+      dnevnaPotrosnja: dnevna,
       dnevnaProdaja: dnevna,
-      daniZalihe: round1(stanje / dnevna),
+      dosTrenutni,
+      daniZalihe: dosTrenutni,
+      predikcijaDeficitaDatum: stockoutDate,
+      preporucenaKolicinaKom: korigovanaKolicinaKom,
       predlozenaKolicinaKom: korigovanaKolicinaKom,
       korigovanaKolicinaKom,
       komadaUPaketu,
+      kolTp: komadaUPaketu,
+      KolTP: komadaUPaketu,
+      paketaUPaleti,
       komadaUPaleti,
+      tezinaTp: a.tezinaTp,
+      TezinaTP: a.tezinaTp,
       brojPaketa,
       brojPaleta,
       brutoTezinaKomadaKg,
       brutoMasaKg,
       nabavnaCijenaKM,
+      NbC: nabavnaCijenaKM,
       ukupnaVrijednostKM,
+      statusHitnosti,
+      safetyStock: Math.round(dnevna * 5),
+      sqlIzvor: "APEX-Demo-Synthetic",
     };
   });
 
   const ukupnoEuroPaleta = round1(items.reduce((s, r) => s + r.brojPaleta, 0));
   const ukupnaTezinaTona = round2(items.reduce((s, r) => s + r.brutoMasaKg, 0) / 1000);
-  const ukupnaVrijednostKM = round2(items.reduce((s, r) => s + r.ukupnaVrijednostKM, 0));
+  const ukupnaVrijednostKM = Math.round(items.reduce((s, r) => s + r.ukupnaVrijednostKM, 0));
   return {
     success: true,
     dobavljac: {
       id: supObj.code,
       sifra: supObj.code,
       naziv: supObj.name,
+      nazivDobavljaca: supObj.name,
       minimalniIznosNarudzbeKM: supObj.moq,
       pragFrankoDostaveKM: supObj.franko,
       leadTimeDana: supObj.leadTime,
@@ -1332,7 +1428,13 @@ export function getDemoNarucivanjeData(dobavljacParam = "") {
       ukupnoEuroPaleta,
       ukupnaTezinaTona,
       ftlPopunjenostPct: round1(Math.min(100, (ukupnoEuroPaleta / 33) * 100)),
+      moqZadovoljen: ukupnaVrijednostKM >= supObj.moq,
+      frankoZadovoljen: ukupnaVrijednostKM >= supObj.franko,
+      razlikaDoPunogSleperaPaleta: round1(Math.max(0, 33 - ukupnoEuroPaleta)),
+      minimalniIznosNarudzbeKM: supObj.moq,
+      pragFrankoDostaveKM: supObj.franko,
       brojSlepera: Math.max(1, Math.ceil(ukupnoEuroPaleta / 33)),
+      zadnjaSinhronizacija: "16:45",
     },
   };
 }
@@ -1674,12 +1776,48 @@ export function getDemoOtpData(type = "live") {
   };
 }
 
-// 17. ViP 402 (100% usklađeno sa VIP_402_COLUMNS: Ulaz, Otpis, OU_Pct, Povrat, PU_Pct, POSum, POU_Pct, KO, PO_KO, PO_KO_U_Pct)
-function makeVip402Metrics(ulaz) {
-  const otpis = Math.round(ulaz * rand(0.011, 0.026));
-  const povrat = Math.round(ulaz * rand(0.008, 0.019));
+// 17. ViP 402 (100% usklađeno sa Vip402MatrixVisual: yBase / yTarget / y2025 / y2026)
+function makeVip402Bucket(ulaz) {
+  const otpis = Math.round(ulaz * rand(0.011, 0.024));
+  const povrat = Math.round(ulaz * rand(0.008, 0.018));
   const poSum = otpis + povrat;
-  const ko = Math.round(poSum * rand(0.45, 0.78));
+  const ko = Math.round(poSum * rand(0.48, 0.78));
+  const poKo = poSum - ko;
+  return {
+    Ulaz: ulaz,
+    Otpis: otpis,
+    OU_Pct: round2((otpis / Math.max(1, ulaz)) * 100),
+    Povrat: povrat,
+    PU_Pct: round2((povrat / Math.max(1, ulaz)) * 100),
+    POSum: poSum,
+    POU_Pct: round2((poSum / Math.max(1, ulaz)) * 100),
+    KO: ko,
+    PO_KO: poKo,
+    PO_KO_U_Pct: round2((poKo / Math.max(1, ulaz)) * 100),
+  };
+}
+
+function makeVip402Row(id, label, ulazTarget, extra = {}) {
+  const yTarget = makeVip402Bucket(ulazTarget);
+  const yBase = makeVip402Bucket(Math.round(ulazTarget * rand(0.88, 0.97)));
+  return {
+    id,
+    label,
+    yBase,
+    yTarget,
+    y2025: yBase,
+    y2026: yTarget,
+    ...yTarget,
+    ...extra,
+  };
+}
+
+function sumVip402Buckets(rows, key) {
+  const ulaz = rows.reduce((s, r) => s + Number(r[key]?.Ulaz || 0), 0);
+  const otpis = rows.reduce((s, r) => s + Number(r[key]?.Otpis || 0), 0);
+  const povrat = rows.reduce((s, r) => s + Number(r[key]?.Povrat || 0), 0);
+  const poSum = otpis + povrat;
+  const ko = rows.reduce((s, r) => s + Number(r[key]?.KO || 0), 0);
   const poKo = poSum - ko;
   return {
     Ulaz: ulaz,
@@ -1698,70 +1836,49 @@ function makeVip402Metrics(ulaz) {
 export function getDemoVip402Data() {
   const months = ["Januar", "Februar", "Mart", "April", "Maj", "Juni", "Juli", "August", "Septembar", "Oktobar"];
   const monthCd = months.map((m, idx) => {
-    const c1 = { id: `m_${idx + 1}_1004`, label: "1004 - LDC Tuzla ViP", isChild: true, ...makeVip402Metrics(randInt(310000, 480000)) };
-    const c2 = { id: `m_${idx + 1}_1013`, label: "1013 - LDC Sarajevo ViP", isChild: true, ...makeVip402Metrics(randInt(190000, 320000)) };
-    const ulaz = c1.Ulaz + c2.Ulaz;
-    const otpis = c1.Otpis + c2.Otpis;
-    const povrat = c1.Povrat + c2.Povrat;
-    const poSum = otpis + povrat;
-    const ko = c1.KO + c2.KO;
-    const poKo = poSum - ko;
+    const c1 = makeVip402Row(`m_${idx + 1}_1004`, "1004 - LDC Tuzla ViP", randInt(320000, 490000), { isChild: true });
+    const c2 = makeVip402Row(`m_${idx + 1}_1013`, "1013 - LDC Sarajevo ViP", randInt(210000, 340000), { isChild: true });
+    const children = [c1, c2];
+    const yBase = sumVip402Buckets(children, "yBase");
+    const yTarget = sumVip402Buckets(children, "yTarget");
     return {
       id: `m_${idx + 1}`,
       rawKey: idx + 1,
       label: `${m} 2026`,
       isParent: true,
-      Ulaz: ulaz,
-      Otpis: otpis,
-      OU_Pct: round2((otpis / ulaz) * 100),
-      Povrat: povrat,
-      PU_Pct: round2((povrat / ulaz) * 100),
-      POSum: poSum,
-      POU_Pct: round2((poSum / ulaz) * 100),
-      KO: ko,
-      PO_KO: poKo,
-      PO_KO_U_Pct: round2((poKo / ulaz) * 100),
-      children: [c1, c2],
+      yBase,
+      yTarget,
+      y2025: yBase,
+      y2026: yTarget,
+      ...yTarget,
+      children,
     };
   });
 
   const cdVip = [
-    { id: "1004", label: "1004 - LDC Tuzla ViP", ...makeVip402Metrics(3820000) },
-    { id: "1013", label: "1013 - LDC Sarajevo ViP", ...makeVip402Metrics(2410000) },
-    { id: "1009", label: "1009 - DC Krajina ViP", ...makeVip402Metrics(740000) },
+    makeVip402Row("1004", "1004 - LDC Tuzla ViP", 3820000),
+    makeVip402Row("1013", "1013 - LDC Sarajevo ViP", 2410000),
+    makeVip402Row("1009", "1009 - DC Krajina ViP", 740000),
   ];
 
-  const mpj = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 20).map((s) => ({
-    id: String(s.id),
-    label: s.fullName,
-    ...makeVip402Metrics(randInt(85000, 340000)),
-  }));
+  const mpj = DEMO_STORES.filter((s) => s.type === "MP").slice(0, 20).map((s) =>
+    makeVip402Row(String(s.id), s.fullName, randInt(85000, 340000))
+  );
 
-  const artikli = DEMO_ARTICLES.filter((a) => a.zone === "VIP").map((a) => ({
-    id: a.code,
-    label: a.fullName,
-    ...makeVip402Metrics(randInt(240000, 1120000)),
-  }));
+  const artikli = DEMO_ARTICLES.filter((a) => a.zone === "VIP").map((a) =>
+    makeVip402Row(a.code, a.fullName, randInt(240000, 1120000))
+  );
 
-  const totalUlaz = cdVip.reduce((s, r) => s + r.Ulaz, 0);
-  const totalOtpis = cdVip.reduce((s, r) => s + r.Otpis, 0);
-  const totalPovrat = cdVip.reduce((s, r) => s + r.Povrat, 0);
-  const totalPOSum = totalOtpis + totalPovrat;
-  const totalKO = cdVip.reduce((s, r) => s + r.KO, 0);
-  const totalPOKO = totalPOSum - totalKO;
+  const totalBase = sumVip402Buckets(cdVip, "yBase");
+  const totalTarget = sumVip402Buckets(cdVip, "yTarget");
   const total = {
     id: "total",
     label: "Ukupno",
-    Ulaz: totalUlaz,
-    Otpis: totalOtpis,
-    OU_Pct: round2((totalOtpis / totalUlaz) * 100),
-    Povrat: totalPovrat,
-    PU_Pct: round2((totalPovrat / totalUlaz) * 100),
-    POSum: totalPOSum,
-    POU_Pct: round2((totalPOSum / totalUlaz) * 100),
-    KO: totalKO,
-    PO_KO: totalPOKO,
-    PO_KO_U_Pct: round2((totalPOKO / totalUlaz) * 100),
+    yBase: totalBase,
+    yTarget: totalTarget,
+    y2025: totalBase,
+    y2026: totalTarget,
+    ...totalTarget,
   };
 
   return {

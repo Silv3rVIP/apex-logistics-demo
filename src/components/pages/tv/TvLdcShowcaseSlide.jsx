@@ -77,7 +77,7 @@ function fmtInt(val) {
 }
 
 export function TvLdcShowcaseSlide({ tvData }) {
-  const heroUrl = tvData?.heroImage?.url || "/ldc/ldc-hero.jpg";
+  const heroUrl = tvData?.heroImage?.url || null;
   const tuzlaLdc = tvData?.tuzlaLdc;
   const official = tvData?.officialTuzla || {};
   const wmsZones = tvData?.wms?.zones || [];

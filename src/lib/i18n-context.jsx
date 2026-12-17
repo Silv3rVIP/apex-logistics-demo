@@ -85,13 +85,33 @@ const BS_TO_EN_PHRASES = [
   ["Nadzor mrtvih i sporohodnih zaliha u LDC skladištima i blokiranog kapitala", "Monitoring dead and slow-moving LDC stock and locked working capital"],
   ["Upravljanje WMS zonama, tabelama, korisnicima i servisnim postavkama", "Manage WMS zones, table governance, users & service configuration"],
 
-  // Overview / Executive Dashboard
+  // Overview / Executive Dashboard (Title Case & Uppercase variants)
+  ["Detektovane Operativne i Finansijske Anomalije", "Detected Operational & Financial Anomalies"],
   ["DETEKTOVANE OPERATIVNE I FINANSIJSKE ANOMALIJE", "DETECTED OPERATIONAL & FINANCIAL ANOMALIES"],
   ["Automatsko prepoznavanje naglih skokova otpisa, nepokrivenih KO i zastoja u tranzitu (> 2.0σ)", "Automated detection of shrinkage spikes, uncovered claims & transit bottlenecks (> 2.0σ)"],
+  ["Šta zahtijeva pažnju danas — Operativni Brief", "What Needs Attention Today — Operational Brief"],
   ["ŠTA ZAHTIJEVA PAŽNJU DANAS — OPERATIVNI BRIEF", "WHAT NEEDS ATTENTION TODAY — OPERATIONAL BRIEF"],
+  ["Finansijski Pokazatelji & Komercijalne Marže", "Financial Metrics & Commercial Margins"],
   ["FINANSIJSKI POKAZATELJI & KOMERCIJALNE MARŽE", "FINANCIAL METRICS & COMMERCIAL MARGINS"],
+  ["Operativna Logistika & Performanse Skladišta", "Operational Logistics & Warehouse Performance"],
   ["OPERATIVNA LOGISTIKA & PERFORMANSE SKLADIŠTA", "OPERATIONAL LOGISTICS & WAREHOUSE PERFORMANCE"],
+  ["Radna Snaga, Učinak Komisionara & Kontrola", "Workforce, Picker Productivity & Quality Control"],
   ["RADNA SNAGA, UČINAK KOMISIONARA & KONTROLA", "WORKFORCE, PICKER PRODUCTIVITY & QUALITY CONTROL"],
+  ["Aktivni nalozi u pripremi i transportu (statusi 1–3).", "Active orders in preparation & transit (statuses 1–3)."],
+  ["Detekcija praznih polica (2+ dana bez prodaje) i svježi program.", "Out-of-stock shelf detection (2+ zero-sale days) & fresh program."],
+  ["artikala bez izlaza po LDC centrima.", "SKUs without warehouse exit across LDC hubs."],
+  ["Obrađeno 418,920 paleta kroz centralnu i regionalnu distribuciju.", "418,920 pallets processed through central & regional distribution."],
+  ["Ture sa kašnjenjem", "Delayed Tours"],
+  ["Popunjenost Tovara", "Load Utilization"],
+  ["OTIF Indeks", "OTIF Index"],
+  ["Vrijednost Narudžbe", "Order Value"],
+  ["Naručeno SKU", "Ordered SKUs"],
+  ["Ukupna Zaliha", "Total Stock"],
+  ["Prosječni DOS", "Average DOS"],
+  ["Kritični Deficit", "Critical Deficit"],
+  ["aktivnih", "active"],
+  ["OOS signala", "OOS alerts"],
+  ["OOS sign...", "OOS alerts"],
   ["MJESEČNI TREND PRODAJE VS PROGNOZA", "MONTHLY SALES TREND VS FORECAST"],
   ["Mjesečni Trend Prodaje vs Prognoza", "Monthly Sales Trend vs Forecast"],
   ["Realizacija u odnosu na operativni plan po mjesecima (2026)", "Actual realization vs. operational plan by month (2026)"],
@@ -229,8 +249,18 @@ const BS_TO_EN_PHRASES = [
   ["Sve", "All"],
 ];
 
-// Sortiraj po dužini opadajuće kako bi se duže fraze uvijek zamijenile prije kraćih
-const SORTED_PHRASES = [...BS_TO_EN_PHRASES].sort((a, b) => b[0].length - a[0].length);
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Sortiraj po dužini opadajuće i kompajliraj word-boundary regex za sigurne zamjene
+const COMPILED_PHRASES = [...BS_TO_EN_PHRASES]
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([bs, en]) => ({
+    bs,
+    en,
+    regex: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(bs)}(?![\\p{L}\\p{N}])`, "gu"),
+  }));
 
 const originalTextMap = new WeakMap();
 const originalPlaceholderMap = new WeakMap();
@@ -238,9 +268,9 @@ const originalPlaceholderMap = new WeakMap();
 export function translateText(text, lang) {
   if (lang !== "en" || !text || typeof text !== "string") return text;
   let result = text;
-  for (const [bs, en] of SORTED_PHRASES) {
+  for (const { bs, en, regex } of COMPILED_PHRASES) {
     if (result.includes(bs)) {
-      result = result.split(bs).join(en);
+      result = result.replace(regex, en);
     }
   }
   return result;
