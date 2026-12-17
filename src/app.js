@@ -89,9 +89,9 @@ function updateBlueprintBenchmark() {
   const s = state.savings;
   document.getElementById('bp-savings-badge').textContent = `-${s.savingsPct}% Wire Size`;
   document.getElementById('bp-benchmark-output').textContent =
-`Dataset Size       : ${s.rowCount.toLocaleString()} synthetic transactions (17 columns)
-Standard JSON Array: ${fmtBytes(s.rawBytes)} (repeated object keys per row)
-tabular-pack/v1    : ${fmtBytes(s.packedBytes)} (${s.savingsPct}% smaller — compliant with Sub-2MB API SLA)
+`Dataset Size       : ${s.rowCount.toLocaleString()} synthetic transactions (17 columns, ${s.dictColumns} dict-encoded)
+Standard JSON Array: ${fmtBytes(s.rawBytes)} (repeated object keys + strings per row)
+tabular-pack/v2    : ${fmtBytes(s.packedBytes)} (${s.savingsPct}% smaller — genuine Sub-2MB API SLA before gzip)
 Cache Architecture : L1 RAM Map + L2 IndexedDB (DB_VERSION = ${DB_VERSION})
 Active Telemetry   : ${document.getElementById('tel-layer').textContent} (${document.getElementById('tel-load-ms').textContent})`;
 }

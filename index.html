@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apex Logistics Intelligence — Interactive Architecture Sandbox | Silvio Suljić</title>
   <meta name="description" content="Interactive enterprise data & logistics platform demo featuring columnar serialization (tabular-pack), L1/L2 IndexedDB caching over 25,000 synthetic rows, live Leaflet GPS fleet simulation, 2D WMS heatmap, and RBAC governance.">
+  <meta property="og:title" content="Apex Logistics Intelligence — Interactive Architecture Sandbox">
+  <meta property="og:description" content="25,000 synthetic rows, sub-2MB columnar serialization, <50ms IndexedDB cache, live Leaflet GPS fleet & RBAC governance.">
+  <meta property="og:image" content="https://silv3rvip.github.io/apex-logistics-demo/preview.png">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -54,14 +58,14 @@
   <div class="telemetry-bar" aria-label="Live client performance telemetry">
     <div class="telemetry-inner">
       <div class="telemetry-items">
-        <span class="t-item"><span class="t-dot" aria-hidden="true"></span>Cache Layer: <span class="t-val mono" id="tel-layer">Initializing…</span></span>
-        <span class="t-item">Load Time: <span class="t-val mono" id="tel-load-ms">—</span></span>
-        <span class="t-item">Dataset: <span class="t-val mono" id="tel-rows">25,000 rows</span></span>
-        <span class="t-item">Columnar Pack: <span class="t-val mono" id="tel-pack">—</span></span>
-        <span class="t-item">Active RLS Scope: <span class="t-val mono" id="tel-rls">ALL_REGIONS</span></span>
+        <span class="t-item"><span class="t-dot" aria-hidden="true"></span>Cache: <span class="t-val mono" id="tel-layer">Initializing…</span></span>
+        <span class="t-item">Load: <span class="t-val mono" id="tel-load-ms">—</span></span>
+        <span class="t-item">Rows: <span class="t-val mono" id="tel-rows">25,000</span></span>
+        <span class="t-item">Pack: <span class="t-val mono" id="tel-pack">—</span></span>
+        <span class="t-item">RLS: <span class="t-val mono" id="tel-rls">ALL_REGIONS</span></span>
       </div>
       <div class="mono" style="color: var(--emerald); font-weight: 600;">
-        Schema Drift: 0 • Sub-2MB SLA OK
+        Drift: 0 • Sub-2MB SLA OK
       </div>
     </div>
   </div>

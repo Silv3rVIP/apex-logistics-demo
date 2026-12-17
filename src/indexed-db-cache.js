@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = 'apex_logistics_sandbox_db';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 const STORE_NAME = 'datasets';
 
 const l1MemoryCache = new Map();
