@@ -147,6 +147,7 @@ export const PHRASE_PAIRS = [
   ["Šta zahtijeva pažnju danas — Operativni Brief", "What Needs Attention Today — Operational Brief"],
   ["Finansijski Pokazatelji & Komercijalne Marže", "Financial Metrics & Commercial Margins"],
   ["Operativna Logistika & Performanse Skladišta", "Operational Logistics & Warehouse Performance"],
+  ["Radna Snaga", "Workforce"],
   ["Radna Snaga, Učinak Komisionara & Kontrola", "Workforce, Picker Productivity & Quality Control"],
   ["Mjesečni Trend Prodaje vs Prognoza", "Monthly Sales Trend vs Forecast"],
   ["Realizacija u odnosu na operativni plan po mjesecima (2026)", "Actual realization vs. operational plan by month (2026)"],
