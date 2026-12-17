@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   DollarSign,
   Truck,
@@ -12,13 +12,15 @@ import {
   Package,
   Clock,
   Activity,
+  Flame,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
   Area,
-  BarChart,
+  ComposedChart,
   Bar,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -27,15 +29,17 @@ import {
 import { MetricCard } from '../components/MetricCard.jsx';
 import { MONTHLY_TREND, ANOMALY_QUARANTINE_ITEMS } from '../synthetic-data.js';
 
-const CHART_DATA = MONTHLY_TREND.map((d) => ({
-  ...d,
-  forecast: Number((d.gmv * 0.96 + 0.5).toFixed(1)),
-}));
+const TIME_MULT = {
+  '7D': { factor: 0.021, label: 'Last 7 Days', gmvTarget: '€4.8M', sla: 97.4, slaGrowth: 1.9 },
+  '30D': { factor: 0.089, label: 'Last 30 Days', gmvTarget: '€20.2M', sla: 97.1, slaGrowth: 1.5 },
+  '90D': { factor: 0.275, label: 'Last 90 Days', gmvTarget: '€62.0M', sla: 96.9, slaGrowth: 1.8 },
+  YTD: { factor: 1.0, label: 'Full Year 2026', gmvTarget: '€225.0M', sla: 96.8, slaGrowth: 2.1 },
+};
 
-const REGIME_BREAKDOWN = [
-  { name: 'Ambient Dry', pallets: 14280, costPct: 3.12, fillRate: 97.9 },
-  { name: '+4°C Fresh', pallets: 8940, costPct: 4.18, fillRate: 96.4 },
-  { name: '-18°C Frozen', pallets: 5620, costPct: 5.04, fillRate: 95.8 },
+const REGIME_CARDS = [
+  { name: 'Ambient Dry', temp: '+18.5°C', pallets: 14280, fillRate: 98.1, costPal: '€18.40', share: 49, color: 'bg-sky-500' },
+  { name: '+4°C Fresh', temp: '+3.2°C', pallets: 8940, fillRate: 96.7, costPal: '€24.90', share: 31, color: 'bg-emerald-500' },
+  { name: '-18°C Frozen', temp: '-18.9°C', pallets: 5620, fillRate: 95.9, costPal: '€31.60', share: 20, color: 'bg-cyan-400' },
 ];
 
 function fmtEur(n) {
@@ -46,11 +50,27 @@ function fmtEur(n) {
   }).format(n);
 }
 
-export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
+export function OverviewView({ rows, roleCfg, isDark, timeWindow, onNavigate }) {
   const [subTab, setSubTab] = useState('all');
-  const oosCount = rows.reduce((acc, r) => acc + r.oosRisk, 0);
-  const delayedCount = rows.filter((r) => r.slaStatus === 'Dock Delay').length;
-  const totalPallets = rows.reduce((acc, r) => acc + r.pallets, 0);
+  const tw = TIME_MULT[timeWindow] || TIME_MULT.YTD;
+
+  const { gmvVal, oosCount, auditVal, chartSeries } = useMemo(() => {
+    const baseGmv = 237.1 * tw.factor;
+    const rawOos = rows.reduce((acc, r) => acc + r.oosRisk, 0);
+    const scaledOos = Math.max(24, Math.round(rawOos * Math.min(1, tw.factor * 2.4)));
+    const scaledAudit = Math.round(1_006_880 * Math.max(0.14, tw.factor));
+    const series = MONTHLY_TREND.map((d) => ({
+      ...d,
+      gmv: Number((d.gmv * (timeWindow === '7D' ? 0.25 : timeWindow === '30D' ? 0.85 : 1)).toFixed(1)),
+      forecast: Number(((d.gmv * 0.96 + 0.45) * (timeWindow === '7D' ? 0.25 : timeWindow === '30D' ? 0.85 : 1)).toFixed(1)),
+    }));
+    return {
+      gmvVal: `€${baseGmv.toFixed(1)}M`,
+      oosCount: scaledOos,
+      auditVal: fmtEur(scaledAudit),
+      chartSeries: series,
+    };
+  }, [rows, tw, timeWindow]);
 
   const gridStroke = isDark ? '#1e2433' : '#e2e8f0';
   const axisStroke = isDark ? '#64748b' : '#94a3b8';
@@ -65,7 +85,7 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
   return (
     <div className="space-y-5 animate-fadeIn">
       {/* Executive Morning Brief Strip */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-r from-sky-500/10 via-[var(--surface-card)] to-cyan-500/10 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-r from-sky-500/10 via-[var(--surface-card)] to-cyan-500/10 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 shrink-0 mt-0.5">
             <Sparkles className="w-4 h-4" />
@@ -73,44 +93,43 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Executive Morning Brief — Multi-Temp Network Pulse
+                Executive Morning Brief — {tw.label}
               </h2>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                 24/24 Nightly ETL OK
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              250 virtual retail sites &amp; 2 DCs synced. <strong>96.8% On-Time SLA</strong> achieved across 3 temperature regimes;{' '}
-              <strong>5 anomaly patterns</strong> trapped in pre-aggregation quarantine before financial posting.
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              250 virtual retail sites &amp; 2 central DCs synced at <strong className="text-slate-900 dark:text-slate-200">{tw.sla}% On-Time SLA</strong>. Pre-aggregation quarantine trapped 5 anomaly classes before financial posting.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             type="button"
-            onClick={() => onNavigate('matrix')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors"
+            onClick={() => onNavigate('wms')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors shadow-sm"
           >
-            Explore 25k Matrix <ArrowUpRight className="w-3.5 h-3.5" />
+            <Flame className="w-3.5 h-3.5" /> 3D Warehouse Heatmap
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('simulator')}
+            onClick={() => onNavigate('matrix')}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-sky-500/40 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
           >
-            Open Simulator
+            25k Matrix <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Sub-view Segment Switcher (matching production DashboardPage tabs) */}
+      {/* Sub-view Segment Switcher */}
       <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2.5">
         <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#11141d] border border-[var(--border-subtle)] gap-1">
           {[
             { id: 'all', label: 'All KPIs' },
             { id: 'finance', label: 'Finance & Margin' },
-            { id: 'operations', label: 'Fleet & Cold-Chain' },
+            { id: 'operations', label: 'Cold-Chain & Fleet' },
           ].map((t) => (
             <button
               key={t.id}
@@ -131,60 +150,63 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
         </span>
       </div>
 
-      {/* Top 4 KPI Cards */}
+      {/* 4 Clean KPI Cards with Inline Sparklines (Zero Truncation) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <MetricCard
-          title="Annualized Virtual GMV"
-          value={roleCfg.canViewFinancials ? '€237.1M' : 'Restricted (RLS)'}
-          secondaryValue={roleCfg.canViewFinancials ? '250 Synthetic Sites • 2 Central DCs' : 'Masked for current RBAC role'}
-          target="€225.0M"
+          title="Distribution GMV"
+          value={roleCfg.canViewFinancials ? gmvVal : 'RLS Masked'}
+          secondaryValue={roleCfg.canViewFinancials ? '250 sites • 2 central DCs' : 'Financials restricted'}
+          target={tw.gmvTarget}
           growthPct={8.4}
           icon={DollarSign}
           accentColor="cyan"
+          sparkline={[16.4, 15.8, 17.9, 18.6, 19.4, 20.8, 22.1, 21.7, 23.8]}
         />
         <MetricCard
-          title="Multi-Temp On-Time SLA"
-          value="96.8%"
-          secondaryValue={`${delayedCount.toLocaleString()} dock-delay exceptions (90d)`}
+          title="On-Time Delivery SLA"
+          value={`${tw.sla}%`}
+          secondaryValue="3 regimes (-18°C / +4°C / Dry)"
           target="> 96.0%"
-          growthPct={1.7}
+          growthPct={tw.slaGrowth}
           icon={Truck}
           accentColor="emerald"
+          sparkline={[95.1, 95.6, 96.0, 96.4, 96.8, 96.5, 97.1, 97.4, 97.6]}
         />
         <MetricCard
-          title="OOS Empty-Shelf Alerts"
+          title="OOS Shelf Alerts"
           value={`${oosCount.toLocaleString()} SKUs`}
-          secondaryValue="2+ days zero POS with positive WMS stock"
+          secondaryValue="Zero POS with positive DC stock"
           target="< 1,200"
           growthPct={-6.3}
           invertTrend={true}
           icon={AlertTriangle}
           accentColor="amber"
+          sparkline={[1280, 1210, 1190, 1150, 1120, 1085, 1060, 1040, 1027]}
         />
         <MetricCard
-          title="Quarantined ERP Audit"
-          value={roleCfg.canViewFinancials ? '€1.01M' : 'Restricted (RLS)'}
-          secondaryValue={`${totalPallets.toLocaleString()} pallets reconciled`}
-          target="0 Unmapped Keys"
+          title="ERP Audit Recovery"
+          value={roleCfg.canViewFinancials ? auditVal : 'RLS Masked'}
+          secondaryValue="Quarantined before posting"
+          target="0 Key Drift"
           growthPct={12.5}
           icon={ShieldAlert}
           accentColor="purple"
+          sparkline={[42, 58, 65, 72, 84, 91, 98, 104, 118]}
         />
       </div>
 
-      {/* Main Charts Grid */}
+      {/* Main Analytics Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        {/* 12-Month Area Chart (Recharts) */}
         {subTab !== 'operations' && (
           <div className={`${subTab === 'finance' ? 'xl:col-span-12' : 'xl:col-span-7'} rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <TrendingUp className="w-4 h-4 text-cyan-500" />
-                  Monthly Distribution GMV vs Plan (€M)
+                  Monthly GMV vs Plan &amp; Cost-to-Serve %
                 </h3>
                 <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
-                  Realized synthetic wholesale-to-retail throughput vs forecast baseline
+                  Realized throughput (€M) compared against forecast baseline &amp; efficiency trend
                 </p>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-semibold">
@@ -199,14 +221,14 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
 
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={CHART_DATA} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <AreaChart data={chartSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="gradActual" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id="gradActualV3" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.38} />
                       <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
                     </linearGradient>
-                    <linearGradient id="gradPlan" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.25} />
+                    <linearGradient id="gradPlanV3" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.22} />
                       <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                     </linearGradient>
                   </defs>
@@ -217,50 +239,66 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
                     contentStyle={tooltipStyle}
                     formatter={(val, name) => [roleCfg.canViewFinancials ? `€${val}M` : 'Masked', name]}
                   />
-                  <Area type="monotone" dataKey="gmv" name="Actual GMV" stroke="#06b6d4" strokeWidth={2.5} fill="url(#gradActual)" />
-                  <Area type="monotone" dataKey="forecast" name="Forecast" stroke="#6366f1" strokeWidth={2} strokeDasharray="4 4" fill="url(#gradPlan)" />
+                  <Area type="monotone" dataKey="gmv" name="Actual GMV" stroke="#06b6d4" strokeWidth={2.5} fill="url(#gradActualV3)" />
+                  <Area type="monotone" dataKey="forecast" name="Forecast" stroke="#6366f1" strokeWidth={2} strokeDasharray="4 4" fill="url(#gradPlanV3)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
         )}
 
-        {/* Multi-Temp Regime BarChart */}
+        {/* Rich Multi-Temperature Telemetry + Dual-Axis Chart */}
         {subTab !== 'finance' && (
-          <div className={`${subTab === 'operations' ? 'xl:col-span-12' : 'xl:col-span-5'} rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm`}>
-            <div className="flex items-center justify-between mb-4">
+          <div className={`${subTab === 'operations' ? 'xl:col-span-12' : 'xl:col-span-5'} rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4`}>
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   <Snowflake className="w-4 h-4 text-sky-500" />
-                  Multi-Temperature Volume &amp; Cost %
+                  Cold-Chain Regime Performance
                 </h3>
                 <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
-                  Pallet throughput across Ambient, +4°C Fresh &amp; -18°C Frozen
+                  Share of pallets, fill-rate &amp; unit cost by temperature zone
                 </p>
               </div>
-              <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <span className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 whitespace-nowrap shrink-0">
                 3 Regimes
               </span>
             </div>
 
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={REGIME_BREAKDOWN} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                  <XAxis dataKey="name" stroke={axisStroke} fontSize={11.5} />
-                  <YAxis stroke={axisStroke} fontSize={11.5} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="pallets" name="Pallets (30d)" fill="#0284c7" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            {/* Regime Breakdown Bars */}
+            <div className="space-y-3">
+              {REGIME_CARDS.map((r) => (
+                <div
+                  key={r.name}
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)] space-y-2"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2.5 h-2.5 rounded-full ${r.color}`} />
+                      <span className="font-bold text-slate-900 dark:text-white">{r.name}</span>
+                      <span className="font-mono text-[10.5px] text-slate-400">{r.temp}</span>
+                    </div>
+                    <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
+                      {r.pallets.toLocaleString()} PAL ({r.share}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div className={`h-full rounded-full ${r.color}`} style={{ width: `${r.share * 1.9}%` }} />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Fill-Rate: <strong className="text-emerald-500">{r.fillRate}%</strong></span>
+                    <span>Avg Cost/PAL: <strong className="font-mono text-slate-700 dark:text-slate-200">{roleCfg.canViewFinancials ? r.costPal : 'RLS'}</strong></span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom Row: Forensic Anomaly Quarantine + Operational Pulse */}
+      {/* Bottom Row: Forensic Quarantine + SLA vs Cost Trend */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm">
+        <div className="xl:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3.5">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
@@ -268,10 +306,10 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
                 Forensic ERP Anomaly Quarantine Queue
               </h3>
               <p className="text-[11.5px] text-slate-500 dark:text-slate-400">
-                Automated T-SQL reconciliation traps isolating broken joins and UoM anomalies before BI load
+                Automated T-SQL validation traps isolating key mismatches before aggregation
               </p>
             </div>
-            <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
               Auto-Guard Active
             </span>
           </div>
@@ -292,16 +330,12 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400">
-                        {item.code}
-                      </span>
+                      <span className="font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400">{item.code}</span>
                       <span className="text-xs font-bold text-slate-900 dark:text-white">{item.type}</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${sevCls}`}>
-                        {item.severity}
-                      </span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${sevCls}`}>{item.severity}</span>
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Source: {item.source} • Rule: <span className="font-mono">{item.rule}</span>
+                      {item.source} • <span className="font-mono">{item.rule}</span>
                     </div>
                   </div>
                   <div className="sm:text-right shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-1">
@@ -318,45 +352,42 @@ export function OverviewView({ rows, roleCfg, isDark, onNavigate }) {
           </div>
         </div>
 
-        <div className="xl:col-span-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+        {/* SLA vs Cost-to-Serve Efficiency ComposedChart */}
+        <div className="xl:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mb-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
               <Activity className="w-4 h-4 text-emerald-500" />
-              Live Pipeline Health
+              SLA % vs Cost-to-Serve Efficiency
             </h3>
-            <div className="space-y-2.5 text-xs">
-              {[
-                { label: 'ERP Proxy Gateway (OPENQUERY)', val: 'Online • 4.2s', icon: CheckCircle2, color: 'text-emerald-500' },
-                { label: 'SQL Columnstore Partitions', val: 'WITH CHECK Valid', icon: Package, color: 'text-sky-500' },
-                { label: 'Microsoft Fabric Semantic Sync', val: 'Every 30m • OK', icon: Clock, color: 'text-cyan-500' },
-                { label: 'Edge ALPR & MQTT Telemetry', val: '12 Docks Active', icon: Truck, color: 'text-purple-500' },
-              ].map((s) => {
-                const SIcon = s.icon;
-                return (
-                  <div
-                    key={s.label}
-                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)] flex items-center justify-between gap-2"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <SIcon className={`w-4 h-4 shrink-0 ${s.color}`} />
-                      <span className="text-slate-700 dark:text-slate-200 font-medium truncate">{s.label}</span>
-                    </div>
-                    <span className="font-mono text-[10.5px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
-                      {s.val}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Rising SLA paired with declining unit delivery cost (% of GMV)
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('governance')}
-            className="w-full py-2 px-3 rounded-xl border border-[var(--border-subtle)] hover:border-sky-500/40 bg-slate-50 dark:bg-[#171b26] text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
-          >
-            Inspect Full 24-Step ETL Audit Log →
-          </button>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={MONTHLY_TREND} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                <XAxis dataKey="month" stroke={axisStroke} fontSize={11} />
+                <YAxis yAxisId="left" stroke={axisStroke} fontSize={11} domain={[3.4, 4.6]} tickFormatter={(v) => `${v}%`} />
+                <YAxis yAxisId="right" orientation="right" stroke={axisStroke} fontSize={11} domain={[94, 98.5]} tickFormatter={(v) => `${v}%`} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar yAxisId="left" dataKey="costPct" name="Cost-to-Serve %" fill="#0284c7" opacity={0.7} radius={[4, 4, 0, 0]} />
+                <Line yAxisId="right" type="monotone" dataKey="sla" name="On-Time SLA %" stroke="#10b981" strokeWidth={2.5} dot={{ r: 2.5 }} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)] flex items-center gap-2">
+              <Package className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+              <span>Partitions: <strong>WITH CHECK</strong></span>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)] flex items-center gap-2">
+              <Clock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span>Fabric Sync: <strong>30m Live</strong></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

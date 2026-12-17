@@ -3,7 +3,7 @@ import {
   LayoutDashboard,
   Table2,
   MapPin,
-  Warehouse,
+  Box,
   SlidersHorizontal,
   ShieldCheck,
   PanelLeftClose,
@@ -19,47 +19,47 @@ export const NAV_MODULES = [
   {
     id: 'overview',
     label: 'Executive Overview',
-    shortDesc: 'KPI Brief, Recharts & Quarantine',
+    shortDesc: 'KPI Brief & Analytics',
     category: 'Executive',
     icon: LayoutDashboard,
     badge: 'Live',
   },
   {
     id: 'matrix',
-    label: 'Cost-to-Serve Matrix',
-    shortDesc: '25,000 Rows • Sub-2MB Pack',
-    category: 'Analytics & Matrix',
+    label: 'Cost-to-Serve',
+    shortDesc: '25k Rows • Sub-2MB',
+    category: 'Analytics',
     icon: Table2,
     badge: '25k',
   },
   {
     id: 'simulator',
-    label: 'ROI & Flow Simulator',
-    shortDesc: 'Growth & Multi-Temp Modeling',
-    category: 'Analytics & Matrix',
+    label: 'ROI Simulator',
+    shortDesc: 'What-If Modeling',
+    category: 'Analytics',
     icon: SlidersHorizontal,
     badge: 'Sim',
   },
   {
     id: 'fleet',
-    label: 'Live Fleet GPS Map',
-    shortDesc: 'Leaflet GIS • Cold-Chain OTP',
-    category: 'Live Operations',
+    label: 'Fleet GPS Map',
+    shortDesc: 'Live Multi-Temp GIS',
+    category: 'Operations',
     icon: MapPin,
     badge: 'GPS',
   },
   {
     id: 'wms',
-    label: 'Warehouse CAD & WMS',
-    shortDesc: '2D / Isometric Heatmap & Docks',
-    category: 'Live Operations',
-    icon: Warehouse,
-    badge: 'CAD',
+    label: '3D Warehouse',
+    shortDesc: 'Interactive Heatmap',
+    category: 'Operations',
+    icon: Box,
+    badge: '3D',
   },
   {
     id: 'governance',
-    label: 'RBAC, Auth & ETL Audit',
-    shortDesc: 'Role Matrix, JWT & RefreshLog',
+    label: 'RBAC & ETL Audit',
+    shortDesc: 'Roles, JWT & Logs',
     category: 'Governance',
     icon: ShieldCheck,
     badge: 'IAM',
@@ -75,7 +75,7 @@ export function Sidebar({
   isMobileOpen,
   onCloseMobile,
 }) {
-  const [pinnedIds, setPinnedIds] = useState(['overview', 'matrix']);
+  const [pinnedIds, setPinnedIds] = useState(['overview', 'wms']);
   const effectiveCollapsed = isCollapsed && !isMobileOpen;
 
   const togglePin = (id, e) => {
@@ -83,7 +83,7 @@ export function Sidebar({
     setPinnedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const categories = ['Executive', 'Analytics & Matrix', 'Live Operations', 'Governance'];
+  const categories = ['Executive', 'Analytics', 'Operations', 'Governance'];
 
   const renderItem = (item, keyPrefix = '') => {
     const Icon = item.icon;
@@ -118,8 +118,8 @@ export function Sidebar({
           <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-500 dark:text-sky-400' : ''}`} />
           {!effectiveCollapsed && (
             <div className="min-w-0 flex-1">
-              <div className="text-[12.5px] font-semibold truncate leading-tight">{item.label}</div>
-              <div className="text-[10.5px] text-slate-400 dark:text-slate-500 truncate mt-0.5">
+              <div className="text-[12.5px] font-semibold leading-tight">{item.label}</div>
+              <div className="text-[10.5px] text-slate-400 dark:text-slate-500 mt-0.5 leading-tight">
                 {item.shortDesc}
               </div>
             </div>
@@ -164,7 +164,7 @@ export function Sidebar({
   const sidebarContent = (
     <aside
       className={`h-full flex flex-col border-r border-[var(--border-subtle)] bg-white dark:bg-[#0c0f16] transition-all duration-200 ${
-        effectiveCollapsed ? 'w-[70px]' : 'w-64'
+        effectiveCollapsed ? 'w-[68px]' : 'w-[264px]'
       }`}
     >
       {/* Brand Header */}
@@ -175,10 +175,10 @@ export function Sidebar({
           </div>
           {!effectiveCollapsed && (
             <div className="min-w-0">
-              <div className="text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              <div className="text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Apex Logistics
               </div>
-              <div className="text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400 truncate">
+              <div className="text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400">
                 VIRTUAL BI SANDBOX
               </div>
             </div>
@@ -206,7 +206,6 @@ export function Sidebar({
         ) : null}
       </div>
 
-      {/* Expand button when collapsed */}
       {effectiveCollapsed && (
         <div className="px-2 pt-2 flex justify-center">
           <button
@@ -221,7 +220,7 @@ export function Sidebar({
       )}
 
       {/* Navigation Scroll Body */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5">
         {!effectiveCollapsed && pinnedIds.length > 0 && (
           <div className="space-y-1">
             <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-amber-500/90 flex items-center gap-1">
@@ -246,7 +245,7 @@ export function Sidebar({
         })}
       </div>
 
-      {/* Author / Portfolio Card */}
+      {/* Author Card */}
       <div className="p-2.5 border-t border-[var(--border-subtle)] shrink-0">
         {effectiveCollapsed ? (
           <a
@@ -261,13 +260,13 @@ export function Sidebar({
         ) : (
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#11141d] border border-[var(--border-subtle)] space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-900 dark:text-white">Silvio Suljić</span>
+              <span className="text-[11.5px] font-bold text-slate-900 dark:text-white">Silvio Suljić</span>
               <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                Synthetic v2
+                v3.0 Live
               </span>
             </div>
             <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
-              Senior Data Engineer &amp; Full-Stack Architect • 0% proprietary data.
+              Senior Data Engineer &amp; Architect • 100% synthetic data.
             </p>
             <a
               href="https://www.linkedin.com/in/silvio-sulji%C4%87/"
@@ -275,7 +274,7 @@ export function Sidebar({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
             >
-              View LinkedIn Profile <ExternalLink className="w-3 h-3" />
+              LinkedIn Profile <ExternalLink className="w-3 h-3" />
             </a>
           </div>
         )}
@@ -285,10 +284,7 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
       <div className="hidden lg:block sticky top-0 h-screen shrink-0">{sidebarContent}</div>
-
-      {/* Mobile Drawer Overlay */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onCloseMobile} />

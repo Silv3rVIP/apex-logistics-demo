@@ -19,6 +19,8 @@ export function Header({
   onToggleTheme,
   role,
   onChangeRole,
+  timeWindow,
+  onChangeTimeWindow,
   telemetry,
   onBenchmark,
   onOpenCommand,
@@ -31,9 +33,9 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[var(--border-subtle)] bg-white/95 dark:bg-[#0c0f16]/95 backdrop-blur-xl transition-colors">
-      <div className="px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="px-3 sm:px-5 py-2 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Module Identity */}
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenMobile}
@@ -43,37 +45,54 @@ export function Header({
             <Menu className="w-5 h-5" />
           </button>
 
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 dark:from-sky-500/20 dark:to-cyan-500/20 text-white dark:text-sky-400 border border-transparent dark:border-sky-500/25 flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 dark:from-sky-500/20 dark:to-cyan-500/20 text-white dark:text-sky-400 border border-transparent dark:border-sky-500/25 flex items-center justify-center shrink-0 shadow-sm">
             <CurrentIcon className="w-4 h-4" />
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
+              <h1 className="text-sm sm:text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap">
                 {current.label}
               </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-500/25 shrink-0">
+              <span className="hidden xl:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Synthetic Sandbox
+                Synthetic Data
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden md:block">
-              {current.shortDesc} • {telemetry.layer} ({telemetry.loadMs} ms) • {telemetry.packSummary}
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block whitespace-nowrap">
+              {current.shortDesc}
             </p>
           </div>
         </div>
 
         {/* Right: Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Global Time Window Filter */}
+          <div className="hidden md:inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-[#11141d] border border-[var(--border-subtle)]">
+            {['7D', '30D', '90D', 'YTD'].map((tw) => (
+              <button
+                key={tw}
+                type="button"
+                onClick={() => onChangeTimeWindow(tw)}
+                className={`px-2 py-1 rounded-md text-[11px] font-mono font-bold transition-colors ${
+                  timeWindow === tw
+                    ? 'bg-white dark:bg-[#171b26] text-sky-600 dark:text-sky-400 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {tw}
+              </button>
+            ))}
+          </div>
+
           {/* Command Palette Trigger */}
           <button
             type="button"
             onClick={onOpenCommand}
-            className="hidden xl:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-slate-50 dark:bg-[#11141d] text-xs text-slate-500 dark:text-slate-400 hover:border-sky-500/40 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-slate-50 dark:bg-[#11141d] text-xs text-slate-500 dark:text-slate-400 hover:border-sky-500/40 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
           >
             <Search className="w-3.5 h-3.5" />
-            <span>Quick Jump…</span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <kbd className="px-1 py-0.5 text-[10px] font-mono rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               Ctrl K
             </kbd>
           </button>
@@ -85,12 +104,12 @@ export function Header({
               aria-label="Active RBAC Role"
               value={role}
               onChange={(e) => onChangeRole(e.target.value)}
-              className="bg-transparent text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 outline-none cursor-pointer max-w-[135px] sm:max-w-none"
+              className="bg-transparent text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 outline-none cursor-pointer"
             >
-              <option value="architect" className="bg-white dark:bg-[#11141d]">Admin (Architect)</option>
-              <option value="manager" className="bg-white dark:bg-[#11141d]">Regional Manager</option>
-              <option value="analyst" className="bg-white dark:bg-[#11141d]">Store Analyst (RLS)</option>
-              <option value="partner" className="bg-white dark:bg-[#11141d]">B2B Partner (JWT)</option>
+              <option value="architect" className="bg-white dark:bg-[#11141d]">Admin</option>
+              <option value="manager" className="bg-white dark:bg-[#11141d]">Regional Mgr</option>
+              <option value="analyst" className="bg-white dark:bg-[#11141d]">Store Analyst</option>
+              <option value="partner" className="bg-white dark:bg-[#11141d]">B2B Partner</option>
             </select>
           </div>
 
@@ -99,10 +118,10 @@ export function Header({
             <button
               type="button"
               onClick={() => setHealthOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11.5px] font-semibold hover:bg-emerald-500/15 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold hover:bg-emerald-500/15 transition-colors"
             >
               <Activity className="w-3.5 h-3.5" />
-              <span className="hidden md:inline font-mono">{telemetry.loadMs}ms</span>
+              <span className="font-mono">{telemetry.loadMs}ms</span>
             </button>
 
             {healthOpen && (
@@ -156,7 +175,7 @@ export function Header({
             className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-500 text-white text-xs font-semibold transition-colors shadow-sm"
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>Blueprint</span>
+            <span>SQL / Stack</span>
           </button>
 
           {/* Theme Toggle */}
@@ -164,7 +183,7 @@ export function Header({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle dark/light theme"
-            className="p-1.5 sm:p-2 rounded-lg border border-[var(--border-subtle)] bg-slate-50 dark:bg-[#11141d] text-slate-600 dark:text-slate-300 hover:border-sky-500/40 transition-colors"
+            className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-slate-50 dark:bg-[#11141d] text-slate-600 dark:text-slate-300 hover:border-sky-500/40 transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
           </button>

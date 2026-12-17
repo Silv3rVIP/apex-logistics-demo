@@ -24,6 +24,7 @@ export default function App() {
   const [isDark, setIsDark] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [role, setRole] = useState('architect');
+  const [timeWindow, setTimeWindow] = useState('YTD');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -124,6 +125,8 @@ export default function App() {
           onToggleTheme={() => setIsDark((d) => !d)}
           role={role}
           onChangeRole={handleRoleChange}
+          timeWindow={timeWindow}
+          onChangeTimeWindow={setTimeWindow}
           telemetry={telemetry}
           onBenchmark={handleBenchmark}
           onOpenCommand={() => setCmdOpen(true)}
@@ -133,11 +136,17 @@ export default function App() {
 
         <main className="flex-1 p-3.5 sm:p-5 lg:p-6 max-w-[1600px] w-full mx-auto pb-20 lg:pb-8">
           {activeTab === 'overview' && (
-            <OverviewView rows={rows} roleCfg={roleCfg} isDark={isDark} onNavigate={setActiveTab} />
+            <OverviewView
+              rows={rows}
+              roleCfg={roleCfg}
+              isDark={isDark}
+              timeWindow={timeWindow}
+              onNavigate={setActiveTab}
+            />
           )}
           {activeTab === 'matrix' && <MatrixView rows={rows} roleCfg={roleCfg} />}
           {activeTab === 'simulator' && <SimulatorView isDark={isDark} />}
-          {activeTab === 'fleet' && <FleetMapView />}
+          {activeTab === 'fleet' && <FleetMapView isDark={isDark} />}
           {activeTab === 'wms' && <WmsView />}
           {activeTab === 'governance' && (
             <GovernanceView activeRole={role} onChangeRole={handleRoleChange} />

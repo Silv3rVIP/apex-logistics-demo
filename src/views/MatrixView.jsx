@@ -14,6 +14,7 @@ import {
   Truck,
   Package,
   DollarSign,
+  CheckCircle2,
 } from 'lucide-react';
 
 const PAGE_SIZE = 25;
@@ -28,7 +29,7 @@ const ALL_COLUMNS = [
   { key: 'supplier', label: 'Synthetic Supplier', type: 'text', defaultVisible: true },
   { key: 'pallets', label: 'Pallets', type: 'number', defaultVisible: true },
   { key: 'revenue', label: 'Revenue (€)', type: 'number', defaultVisible: true, financial: true },
-  { key: 'costPerUnit', label: 'Cost / Unit', type: 'number', defaultVisible: true, financial: true },
+  { key: 'costPct', label: 'Cost-to-Serve', type: 'number', defaultVisible: true, financial: true },
   { key: 'slaStatus', label: 'SLA Status', type: 'text', defaultVisible: true },
 ];
 
@@ -54,10 +55,14 @@ export function MatrixView({ rows, roleCfg }) {
     Object.fromEntries(ALL_COLUMNS.map((c) => [c.key, c.defaultVisible]))
   );
 
-  const { filtered, queryMs } = useMemo(() => {
+  const { filtered, queryMs, summary } = useMemo(() => {
     const t0 = performance.now();
     const q = search.trim().toLowerCase();
     const out = [];
+    let totalRev = 0;
+    let totalPal = 0;
+    let totalCost = 0;
+    let onTimeCount = 0;
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -71,21 +76,33 @@ export function MatrixView({ rows, roleCfg }) {
         if (!hay.includes(q)) continue;
       }
       out.push(r);
+      totalRev += r.revenue;
+      totalPal += r.pallets;
+      totalCost += r.deliveryCost;
+      if (r.slaStatus !== 'Dock Delay') onTimeCount++;
     }
 
     const factor = sortDir === 'ascending' ? 1 : -1;
-    const isNum = sortKey === 'pallets' || sortKey === 'revenue' || sortKey === 'costPerUnit';
+    const isNum = sortKey === 'pallets' || sortKey === 'revenue' || sortKey === 'costPct';
     out.sort((a, b) =>
       isNum ? factor * (a[sortKey] - b[sortKey]) : factor * collator.compare(String(a[sortKey]), String(b[sortKey]))
     );
 
-    return { filtered: out, queryMs: (performance.now() - t0).toFixed(1) };
+    return {
+      filtered: out,
+      queryMs: (performance.now() - t0).toFixed(1),
+      summary: {
+        totalRev,
+        totalPal,
+        avgCostPct: totalRev > 0 ? ((totalCost / totalRev) * 100).toFixed(2) : '0.00',
+        onTimePct: out.length > 0 ? ((onTimeCount / out.length) * 100).toFixed(1) : '0.0',
+      },
+    };
   }, [rows, roleCfg.id, region, sla, regime, search, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
   const activeColumns = ALL_COLUMNS.filter((c) => visibleCols[c.key]);
 
   const handleSort = (key) => {
@@ -100,7 +117,7 @@ export function MatrixView({ rows, roleCfg }) {
 
   const handleExportCsv = () => {
     if (!roleCfg.canExportCsv) return;
-    const headers = ['TRX_ID', 'Date', 'DC', 'Store', 'Region', 'Regime', 'Supplier', 'Pallets', 'Revenue_EUR', 'Cost_Per_Unit', 'SLA'];
+    const headers = ['TRX_ID', 'Date', 'DC', 'Store', 'Region', 'Regime', 'Supplier', 'Pallets', 'Revenue_EUR', 'Cost_Pct', 'SLA'];
     const lines = [headers.join(',')];
     for (const r of filtered.slice(0, 5000)) {
       lines.push(
@@ -114,7 +131,7 @@ export function MatrixView({ rows, roleCfg }) {
           `"${r.supplier}"`,
           r.pallets,
           roleCfg.canViewFinancials ? r.revenue : 'MASKED',
-          roleCfg.canViewFinancials ? r.costPerUnit : 'MASKED',
+          roleCfg.canViewFinancials ? r.costPct : 'MASKED',
           r.slaStatus,
         ].join(',')
       );
@@ -130,10 +147,49 @@ export function MatrixView({ rows, roleCfg }) {
 
   return (
     <div className="space-y-4 animate-fadeIn">
+      {/* Live Filtered Aggregate Strip (Updates in <10ms on every keystroke/filter) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex items-center justify-between">
+          <div>
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Filtered Revenue</div>
+            <div className="kpi-num text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
+              {roleCfg.canViewFinancials ? fmtEur(summary.totalRev) : 'RLS Masked'}
+            </div>
+          </div>
+          <DollarSign className="w-5 h-5 text-cyan-500 opacity-80" />
+        </div>
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex items-center justify-between">
+          <div>
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Filtered Pallets</div>
+            <div className="kpi-num text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
+              {summary.totalPal.toLocaleString()} PAL
+            </div>
+          </div>
+          <Package className="w-5 h-5 text-sky-500 opacity-80" />
+        </div>
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex items-center justify-between">
+          <div>
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Weighted Cost-to-Serve</div>
+            <div className="kpi-num text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">
+              {roleCfg.canViewFinancials ? `${summary.avgCostPct}%` : 'RLS'}
+            </div>
+          </div>
+          <Truck className="w-5 h-5 text-amber-500 opacity-80" />
+        </div>
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex items-center justify-between">
+          <div>
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Filtered On-Time SLA</div>
+            <div className="kpi-num text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+              {summary.onTimePct}%
+            </div>
+          </div>
+          <CheckCircle2 className="w-5 h-5 text-emerald-500 opacity-80" />
+        </div>
+      </div>
+
       {/* Canonical TableActions Bar */}
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          {/* Quick Regime Filter Buttons (matching WmsZoneFilterButtons) */}
           <div className="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-[#171b26] border border-[var(--border-subtle)]">
             {[
               { id: 'ALL', label: 'All Regimes' },
@@ -199,7 +255,6 @@ export function MatrixView({ rows, roleCfg }) {
             />
           </div>
 
-          {/* Column Visibility Menu */}
           <div className="relative">
             <button
               type="button"
@@ -220,9 +275,7 @@ export function MatrixView({ rows, roleCfg }) {
                       <input
                         type="checkbox"
                         checked={visibleCols[c.key]}
-                        onChange={() =>
-                          setVisibleCols((prev) => ({ ...prev, [c.key]: !prev[c.key] }))
-                        }
+                        onChange={() => setVisibleCols((prev) => ({ ...prev, [c.key]: !prev[c.key] }))}
                         className="accent-sky-500"
                       />
                       <span className="text-slate-700 dark:text-slate-200">{c.label}</span>
@@ -237,7 +290,6 @@ export function MatrixView({ rows, roleCfg }) {
             type="button"
             disabled={!roleCfg.canExportCsv}
             onClick={handleExportCsv}
-            title={roleCfg.canExportCsv ? 'Export up to 5,000 filtered rows' : 'Blocked by RBAC Partner Policy'}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               roleCfg.canExportCsv
                 ? 'bg-sky-600 hover:bg-sky-500 text-white'
@@ -250,20 +302,20 @@ export function MatrixView({ rows, roleCfg }) {
         </div>
       </div>
 
-      {/* Data Table Card */}
+      {/* Data Table */}
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm overflow-hidden">
         <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] bg-slate-50/70 dark:bg-[#131722] flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
             Showing <strong className="text-slate-900 dark:text-white">{filtered.length.toLocaleString()}</strong> of{' '}
-            {rows.length.toLocaleString()} virtual rows • Click any row for inspection drawer
+            {rows.length.toLocaleString()} virtual rows • Click any row to open detail drawer
           </span>
           <span className="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-            Client Filter &amp; Sort: {queryMs} ms
+            Client Filter &amp; Aggregate: {queryMs} ms
           </span>
         </div>
 
-        <div tabIndex={0} role="region" aria-label="Cost-to-Serve transaction matrix" className="overflow-auto max-h-[540px]">
-          <table className="w-full min-w-[820px] border-separate border-spacing-0 text-xs">
+        <div tabIndex={0} role="region" aria-label="Cost-to-Serve transaction matrix" className="overflow-auto max-h-[500px]">
+          <table className="w-full min-w-[840px] border-separate border-spacing-0 text-xs">
             <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#131722]">
               <tr>
                 {activeColumns.map((col) => {
@@ -305,6 +357,8 @@ export function MatrixView({ rows, roleCfg }) {
                     : r.slaStatus === 'Dock Delay'
                     ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                     : 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20';
+
+                const costBarW = Math.min(100, Math.round((r.costPct / 28) * 100));
 
                 return (
                   <tr
@@ -361,12 +415,20 @@ export function MatrixView({ rows, roleCfg }) {
                         )}
                       </td>
                     )}
-                    {visibleCols.costPerUnit && (
-                      <td className="px-3.5 py-2.5 font-mono whitespace-nowrap">
+                    {visibleCols.costPct && (
+                      <td className="px-3.5 py-2.5 whitespace-nowrap">
                         {roleCfg.canViewFinancials ? (
-                          <span className="text-slate-700 dark:text-slate-200">€{r.costPerUnit.toFixed(2)}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[11.5px] font-semibold w-12">{r.costPct}%</span>
+                            <div className="w-14 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${r.costPct > 18 ? 'bg-amber-500' : 'bg-cyan-500'}`}
+                                style={{ width: `${costBarW}%` }}
+                              />
+                            </div>
+                          </div>
                         ) : (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px]">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-mono">
                             RLS
                           </span>
                         )}
@@ -412,7 +474,7 @@ export function MatrixView({ rows, roleCfg }) {
         </div>
       </div>
 
-      {/* Row Detail Slide-Over Drawer (matching production RowDetailDrawer.jsx) */}
+      {/* Row Detail Slide-Over Drawer */}
       {selectedRow && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div className="fixed inset-0 bg-black/55 backdrop-blur-xs" onClick={() => setSelectedRow(null)} />
@@ -442,11 +504,11 @@ export function MatrixView({ rows, roleCfg }) {
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)]">
                   <div className="text-slate-400 flex items-center gap-1"><Package className="w-3.5 h-3.5" /> Volume</div>
                   <div className="font-mono font-bold text-sm mt-1">
-                    {selectedRow.pallets} PAL ({selectedRow.units.toLocaleString()} units)
+                    {selectedRow.pallets} PAL ({selectedRow.units.toLocaleString()} u)
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#171b26] border border-[var(--border-subtle)]">
-                  <div className="text-slate-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> Gross Revenue</div>
+                  <div className="text-slate-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> Revenue</div>
                   <div className="font-mono font-bold text-sm mt-1 text-sky-600 dark:text-sky-400">
                     {roleCfg.canViewFinancials ? fmtEur(selectedRow.revenue) : 'Masked (RLS)'}
                   </div>
@@ -467,7 +529,7 @@ export function MatrixView({ rows, roleCfg }) {
                 <div className="flex justify-between"><span className="text-slate-400">Category</span><span className="font-semibold">{selectedRow.category}</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">Regime</span><span className="font-semibold">{selectedRow.regime}</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">Region</span><span className="font-semibold">{selectedRow.region}</span></div>
-                <div className="flex justify-between"><span className="text-slate-400">Source View</span><span className="font-mono text-[11px] text-sky-500">dbo.vw_Store_Cost_To_Serve</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">SQL View</span><span className="font-mono text-[11px] text-sky-500">dbo.vw_Store_Cost_To_Serve</span></div>
               </div>
             </div>
           </div>
