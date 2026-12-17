@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { PHRASE_PAIRS, WORD_PAIRS } from "@/lib/i18n-dictionary";
 
 const STORAGE_KEY = "apex_demo_lang";
@@ -191,6 +192,7 @@ const LanguageContext = createContext({
 });
 
 export function LanguageProvider({ children }) {
+  const pathname = usePathname();
   const [lang, setLangState] = useState("bs");
   const isApplyingRef = useRef(false);
 
@@ -255,10 +257,15 @@ export function LanguageProvider({ children }) {
     };
 
     runTranslate();
+    // Dodatni prolaz nakon što se asinhroni klijentski podaci renderuju na novoj ruti
+    const t1 = setTimeout(runTranslate, 150);
+    const t2 = setTimeout(runTranslate, 550);
 
     if (lang !== "en") {
       return () => {
         if (rafId) cancelAnimationFrame(rafId);
+        clearTimeout(t1);
+        clearTimeout(t2);
       };
     }
 
@@ -275,9 +282,11 @@ export function LanguageProvider({ children }) {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      clearTimeout(t2);
       observer.disconnect();
     };
-  }, [lang]);
+  }, [lang, pathname]);
 
   const t = useCallback(
     (bsText, enText) => (lang === "en" ? enText || translateText(bsText, "en") : bsText),
