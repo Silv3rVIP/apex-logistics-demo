@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Logistics Intelligence — Interactive Architecture Sandbox | Silvio Suljić</title>
+  <meta name="description" content="Interactive enterprise data & logistics platform demo featuring columnar serialization (tabular-pack), L1/L2 IndexedDB caching over 25,000 synthetic rows, live Leaflet GPS fleet simulation, 2D WMS heatmap, and RBAC governance.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">AL</div>
+        <div>
+          <div class="brand-title">
+            Apex Logistics Intelligence
+            <span class="sandbox-pill">100% SYNTHETIC DEMO DATA</span>
+          </div>
+          <div class="brand-sub">
+            Interactive Enterprise Portfolio by
+            <a href="https://www.linkedin.com/in/silvio-sulji%C4%87/" target="_blank" rel="noopener noreferrer">Silvio Suljić</a>
+            • Senior Data Engineer &amp; Full-Stack Solutions Architect
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="role-select-wrap">
+          <label for="role-switcher">RBAC Role</label>
+          <select id="role-switcher" aria-label="Simulate RBAC user role">
+            <option value="architect">Solutions Architect (Admin)</option>
+            <option value="manager">Logistics Manager (Regional)</option>
+            <option value="analyst">Store Analyst (Margin Masked)</option>
+            <option value="partner">B2B Carrier Partner (Restricted)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn" id="btn-benchmark">
+          ⚡ Benchmark L2 Cache
+        </button>
+
+        <button type="button" class="btn btn-primary" command="show-modal" commandfor="blueprint-dialog" id="btn-blueprint">
+          📐 SQL &amp; Architecture Blueprint
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE PERFORMANCE TELEMETRY BAR -->
+  <div class="telemetry-bar" aria-label="Live client performance telemetry">
+    <div class="telemetry-inner">
+      <div class="telemetry-items">
+        <span class="t-item"><span class="t-dot" aria-hidden="true"></span>Cache Layer: <span class="t-val mono" id="tel-layer">Initializing…</span></span>
+        <span class="t-item">Load Time: <span class="t-val mono" id="tel-load-ms">—</span></span>
+        <span class="t-item">Dataset: <span class="t-val mono" id="tel-rows">25,000 rows</span></span>
+        <span class="t-item">Columnar Pack: <span class="t-val mono" id="tel-pack">—</span></span>
+        <span class="t-item">Active RLS Scope: <span class="t-val mono" id="tel-rls">ALL_REGIONS</span></span>
+      </div>
+      <div class="mono" style="color: var(--emerald); font-weight: 600;">
+        Schema Drift: 0 • Sub-2MB SLA OK
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="nav-tabs-wrap" aria-label="Platform modules">
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" data-tab="overview">
+        📊 Executive Overview
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-matrix" aria-selected="false" data-tab="matrix">
+        ⚡ Cost-to-Serve Matrix (25k Rows)
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-fleet" aria-selected="false" data-tab="fleet">
+        🚚 Live Fleet GPS Map
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-wms" aria-selected="false" data-tab="wms">
+        🏭 2D Warehouse CAD &amp; WMS
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tab-governance" aria-selected="false" data-tab="governance">
+        🔐 RBAC, B2B Auth &amp; ETL Audit
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-container">
+    <div id="sort-live-status" class="sr-only-live" role="status"></div>
+
+    <!-- ==================== TAB 1: EXECUTIVE OVERVIEW ==================== -->
+    <section id="view-overview" class="panel-view active" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="kpi-grid">
+        <div class="kpi-card cyan">
+          <div class="kpi-label">Annualized Virtual GMV</div>
+          <div class="kpi-value" id="kpi-gmv">€237.1M</div>
+          <div class="kpi-meta">+8.4% YoY • 250 Synthetic Sites</div>
+        </div>
+        <div class="kpi-card emerald">
+          <div class="kpi-label">Multi-Temp On-Time SLA</div>
+          <div class="kpi-value" id="kpi-sla">96.8%</div>
+          <div class="kpi-meta">3 Regimes (-18°C / +4°C / Ambient)</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">OOS Empty-Shelf Alerts</div>
+          <div class="kpi-value" id="kpi-oos">—</div>
+          <div class="kpi-meta warn">Auto-flagged by Daily Pulse SQL View</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Reconciled Intake Audit</div>
+          <div class="kpi-value" id="kpi-audit">€1.01M</div>
+          <div class="kpi-meta">Caught in Pre-Aggregation Quarantine</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">12-Month Distribution Volume &amp; Cost-to-Serve Trend</h2>
+            <span class="card-badge">Fabric DAX • Synthetic Series</span>
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-swatch" style="background:#22d3ee;"></span>Monthly GMV (€M)</span>
+            <span><span class="legend-swatch" style="background:#34d399;"></span>On-Time SLA (%)</span>
+          </div>
+          <div class="chart-box" id="overview-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Forensic ERP Anomaly Quarantine</h2>
+            <span class="card-badge">T-SQL Validation Layer</span>
+          </div>
+          <div id="anomaly-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COST-TO-SERVE MATRIX (25,000 ROWS) ==================== -->
+    <section id="view-matrix" class="panel-view" role="tabpanel" aria-labelledby="tab-matrix">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="search" id="matrix-search" class="search-input" placeholder="Search Store, Supplier, TRX ID…" aria-label="Search virtual transactions">
+          <select id="matrix-region" class="filter-select" aria-label="Filter by region">
+            <option value="ALL">All Regions</option>
+            <option value="North Corridor">North Corridor</option>
+            <option value="Central Hub">Central Hub</option>
+            <option value="South Adriatic">South Adriatic</option>
+            <option value="West Alpine">West Alpine</option>
+            <option value="East Danube">East Danube</option>
+          </select>
+          <select id="matrix-sla" class="filter-select" aria-label="Filter by SLA status">
+            <option value="ALL">All SLA Statuses</option>
+            <option value="Delivered">Delivered</option>
+            <option value="On Schedule">On Schedule</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Dock Delay">Dock Delay</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="chip-btn active" data-regime="ALL">All Regimes</button>
+          <button type="button" class="chip-btn" data-regime="frozen">-18°C Frozen</button>
+          <button type="button" class="chip-btn" data-regime="fresh">+4°C Fresh</button>
+          <button type="button" class="chip-btn" data-regime="ambient">Ambient Dry</button>
+          <button type="button" class="btn btn-primary" id="btn-export-csv">⬇ Export CSV</button>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="matrix-table-caption" class="table-wrapper">
+        <table id="matrix-table" class="data-table">
+          <caption id="matrix-table-caption">
+            Showing <strong id="matrix-count-info">0</strong> filtered records from 25,000 synthetic transactions (Query time: <strong class="mono" id="matrix-query-ms">0ms</strong>)
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="id" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>TRX ID</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="date" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Date</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="store" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Store / DC</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="regime" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Regime</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="supplier" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Synthetic Supplier</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="pallets" data-type="number">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Pallets</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="revenue" data-type="number">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Revenue (€)</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="costPerUnit" data-type="number">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>Cost / Unit</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-key="slaStatus" data-type="text">
+                <button type="button" commandfor="matrix-table" command="--sort" aria-description="Sortable">
+                  <span>SLA Status</span><span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="matrix-page-summary">Page 1</span>
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="btn-prev-page">← Previous</button>
+          <button type="button" class="btn" id="btn-next-page">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LIVE FLEET GPS MAP ==================== -->
+    <section id="view-fleet" class="panel-view" role="tabpanel" aria-labelledby="tab-fleet">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" id="btn-toggle-sim">⏸ Pause Live GPS Simulation</button>
+          <span style="font-size:12.5px; color:var(--text-muted);">Click any truck marker or route card to inspect live cold-chain telemetry.</span>
+        </div>
+        <div class="toolbar-group">
+          <span class="badge badge-info">● -18°C Frozen</span>
+          <span class="badge badge-ok">● +4°C Fresh</span>
+          <span class="badge badge-warn">● Ambient Dry</span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="padding:10px;">
+          <div id="fleet-map" aria-label="Interactive synthetic fleet GPS map"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Active Multi-Temp Dispatches (10 Simulated Units)</h2>
+            <span class="card-badge">Leaflet GIS • OTP Stream</span>
+          </div>
+          <div id="fleet-list" class="fleet-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 2D WAREHOUSE CAD & WMS ==================== -->
+    <section id="view-wms" class="panel-view" role="tabpanel" aria-labelledby="tab-wms">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Central Distribution Center — 2D CAD Blueprint &amp; Heatmap</h2>
+            <span class="card-badge">Click any Zone to Inspect</span>
+          </div>
+          <div class="wms-svg-wrap">
+            <svg viewBox="0 0 700 380" width="100%" role="img" aria-label="Interactive 2D warehouse zone blueprint">
+              <rect x="6" y="6" width="688" height="368" rx="10" fill="#091326" stroke="#1e3a5f" stroke-width="2"/>
+              <!-- Zone A Ambient -->
+              <g class="wms-zone-rect" data-zone="ZONE-A" tabindex="0" role="button" aria-label="Inspect Zone A Ambient High-Bay">
+                <rect x="24" y="26" width="310" height="190" rx="8" fill="rgba(2,132,199,0.22)" stroke="#38bdf8" stroke-width="2"/>
+                <text x="40" y="54" fill="#f8fafc" font-size="14" font-weight="800">ZONE A • AMBIENT HIGH-BAY</text>
+                <text x="40" y="75" fill="#94a3b8" font-size="11.5">14,280 / 16,600 PAL • 18.5°C</text>
+                <rect x="40" y="96" width="276" height="14" rx="4" fill="#1e293b"/>
+                <rect x="40" y="96" width="237" height="14" rx="4" fill="#38bdf8"/>
+                <text x="40" y="135" fill="#bae6fd" font-size="12" font-weight="700">Occupancy: 86% • 14 Active Waves</text>
+                <text x="40" y="196" fill="#64748b" font-size="11">Racks A01 – A48 | Forklift Corridors 1–6</text>
+              </g>
+              <!-- Zone B Fresh -->
+              <g class="wms-zone-rect" data-zone="ZONE-B" tabindex="0" role="button" aria-label="Inspect Zone B Chilled Fresh">
+                <rect x="352" y="26" width="160" height="190" rx="8" fill="rgba(245,158,11,0.20)" stroke="#fbbf24" stroke-width="2"/>
+                <text x="366" y="54" fill="#fef3c7" font-size="13.5" font-weight="800">ZONE B • +4°C</text>
+                <text x="366" y="74" fill="#fcd34d" font-size="11">Ultra-Fresh &amp; Dairy</text>
+                <rect x="366" y="96" width="132" height="14" rx="4" fill="#1e293b"/>
+                <rect x="366" y="96" width="122" height="14" rx="4" fill="#fbbf24"/>
+                <text x="366" y="135" fill="#fde68a" font-size="12" font-weight="700">93% • High Load</text>
+                <text x="366" y="196" fill="#94a3b8" font-size="10.5">Sensor: +3.2°C OK</text>
+              </g>
+              <!-- Zone C Frozen -->
+              <g class="wms-zone-rect" data-zone="ZONE-C" tabindex="0" role="button" aria-label="Inspect Zone C Deep Freeze">
+                <rect x="528" y="26" width="148" height="190" rx="8" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2"/>
+                <text x="542" y="54" fill="#ecfeff" font-size="13.5" font-weight="800">ZONE C • -18°C</text>
+                <text x="542" y="74" fill="#67e8f9" font-size="11">Deep Freeze Vault</text>
+                <rect x="542" y="96" width="120" height="14" rx="4" fill="#1e293b"/>
+                <rect x="542" y="96" width="94" height="14" rx="4" fill="#22d3ee"/>
+                <text x="542" y="135" fill="#a5f3fc" font-size="12" font-weight="700">78% • Optimal</text>
+                <text x="542" y="196" fill="#94a3b8" font-size="10.5">Sensor: -18.9°C OK</text>
+              </g>
+              <!-- Zone D Cross-Dock & LIFO Staging -->
+              <g class="wms-zone-rect" data-zone="ZONE-D" tabindex="0" role="button" aria-label="Inspect Zone D Cross-Dock and LIFO Staging">
+                <rect x="24" y="232" width="652" height="92" rx="8" fill="rgba(52,211,153,0.14)" stroke="#34d399" stroke-width="2"/>
+                <text x="40" y="260" fill="#ecfdf5" font-size="14" font-weight="800">ZONE D • CROSS-DOCKING &amp; LIFO DISPATCH STAGING LANES</text>
+                <text x="40" y="282" fill="#a7f3d0" font-size="11.5">Occupancy: 64% (1,280 / 2,000 PAL) • 9 Active Dispatch Waves • 510 PAL/hr Throughput</text>
+                <text x="40" y="305" fill="#94a3b8" font-size="11">Automated ALPR Gate Telemetry &amp; Multi-Drop Route Sequencing</text>
+              </g>
+              <!-- Loading Docks 01-12 -->
+              <g fill="#152442" stroke="#38bdf8" stroke-width="1.2">
+                <rect x="34" y="336" width="44" height="24" rx="4"/><text x="46" y="352" fill="#e2e8f0" font-size="10" stroke="none">D01</text>
+                <rect x="88" y="336" width="44" height="24" rx="4"/><text x="100" y="352" fill="#e2e8f0" font-size="10" stroke="none">D02</text>
+                <rect x="142" y="336" width="44" height="24" rx="4"/><text x="154" y="352" fill="#e2e8f0" font-size="10" stroke="none">D03</text>
+                <rect x="196" y="336" width="44" height="24" rx="4"/><text x="208" y="352" fill="#e2e8f0" font-size="10" stroke="none">D04</text>
+                <rect x="250" y="336" width="44" height="24" rx="4"/><text x="262" y="352" fill="#fbbf24" font-size="10" stroke="none">D05</text>
+                <rect x="304" y="336" width="44" height="24" rx="4"/><text x="316" y="352" fill="#fbbf24" font-size="10" stroke="none">D06</text>
+                <rect x="358" y="336" width="44" height="24" rx="4"/><text x="370" y="352" fill="#fbbf24" font-size="10" stroke="none">D07</text>
+                <rect x="412" y="336" width="44" height="24" rx="4"/><text x="424" y="352" fill="#22d3ee" font-size="10" stroke="none">D08</text>
+                <rect x="466" y="336" width="44" height="24" rx="4"/><text x="478" y="352" fill="#22d3ee" font-size="10" stroke="none">D09</text>
+                <rect x="520" y="336" width="44" height="24" rx="4"/><text x="532" y="352" fill="#34d399" font-size="10" stroke="none">D10</text>
+                <rect x="574" y="336" width="44" height="24" rx="4"/><text x="586" y="352" fill="#34d399" font-size="10" stroke="none">D11</text>
+                <rect x="628" y="336" width="44" height="24" rx="4"/><text x="640" y="352" fill="#34d399" font-size="10" stroke="none">D12</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="wms-detail-title">Zone A — Ambient High-Bay</h2>
+            <span class="card-badge" id="wms-detail-status">Optimal</span>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
+            Real-time synthetic telemetry simulating warehouse zone utilization, wave-picking queues, and temperature compliance.
+          </p>
+          <div id="wms-detail-grid" class="zone-detail-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RBAC, B2B AUTH & ETL AUDIT ==================== -->
+    <section id="view-governance" class="panel-view" role="tabpanel" aria-labelledby="tab-governance">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Active RBAC &amp; Row-Level Security Policy</h2>
+            <span class="card-badge" id="gov-role-badge">Full Access</span>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+            Switch the <strong>RBAC Role</strong> dropdown in the top bar to see module access, CSV export permissions, and financial column masking update in real time across the entire application.
+          </p>
+          <div class="code-block" id="gov-token-preview"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">24-Step Nightly Master ETL Audit Log (Sample)</h2>
+            <span class="card-badge">dbo.RefreshLog Pattern</span>
+          </div>
+          <div id="etl-audit-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NATIVE MODAL DIALOG: SQL & ARCHITECTURE BLUEPRINT -->
+  <dialog id="blueprint-dialog" closedby="any" aria-labelledby="blueprint-title">
+    <div class="dialog-head">
+      <h1 id="blueprint-title">Engineering Blueprint: SQL DWH, Fabric TMDL &amp; Columnar Pack</h1>
+      <form method="dialog">
+        <button type="submit" class="btn" autofocus aria-label="Close dialog">✕ Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div>
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">1. Live Columnar Serialization Benchmark (tabular-pack/v1)</h2>
+          <span class="card-badge" id="bp-savings-badge">Calculating…</span>
+        </div>
+        <div class="code-block" id="bp-benchmark-output"></div>
+      </div>
+
+      <div>
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">2. Atomic #Staging Swap &amp; Anomaly Quarantine (T-SQL Pattern)</h2>
+          <span class="card-badge">Zero Lock-Outs • Audit Logged</span>
+        </div>
+        <div class="code-block">-- Pattern used in 24-step nightly DWH orchestration (anonymized)
+CREATE TABLE #Staging (
+    SiteKey INT NOT NULL,
+    SupplierCode NVARCHAR(32) COLLATE Croatian_CI_AS NOT NULL,
+    NetAmount DECIMAL(18,2) NOT NULL
+);
+
+INSERT INTO #Staging (SiteKey, SupplierCode, NetAmount)
+SELECT s.SiteKey, LTRIM(RTRIM(s.SupplierCode)), s.NetAmount
+FROM dbo.v_ERP_Batched_Delta AS s;
+
+-- Quarantine non-standard keys before financial aggregation
+INSERT INTO dbo.Anomaly_Quarantine (SupplierCode, NetAmount, Reason)
+SELECT st.SupplierCode, st.NetAmount, 'Unmapped Supplier Key'
+FROM #Staging st
+LEFT JOIN dbo.Dim_Suppliers d ON d.SupplierCode = st.SupplierCode
+WHERE d.SupplierCode IS NULL;
+
+-- Atomic swap + RefreshLog audit entry
+BEGIN TRAN;
+    MERGE dbo.Fact_Distribution AS tgt
+    USING (SELECT * FROM #Staging WHERE SupplierCode IN (SELECT SupplierCode FROM dbo.Dim_Suppliers)) AS src
+    ON tgt.SiteKey = src.SiteKey AND tgt.SupplierCode = src.SupplierCode
+    WHEN MATCHED THEN UPDATE SET tgt.NetAmount = src.NetAmount
+    WHEN NOT MATCHED THEN INSERT (SiteKey, SupplierCode, NetAmount) VALUES (src.SiteKey, src.SupplierCode, src.NetAmount);
+
+    INSERT INTO dbo.RefreshLog (JobName, RowsAffected, Status) VALUES ('Sync_Fact_Distribution', @@ROWCOUNT, 'OK');
+COMMIT TRAN;</div>
+      </div>
+
+      <div>
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">3. Microsoft Fabric Semantic Model Measure (TMDL / DAX)</h2>
+          <span class="card-badge">Safe Division • Culture Aware</span>
+        </div>
+        <div class="code-block">measure 'Cost-to-Serve %' =
+    VAR TotalDeliveryCost = SUM('Fact_Distribution'[DeliveryCost])
+    VAR TotalGrossRevenue = SUM('Fact_Distribution'[GrossRevenue])
+    RETURN
+        DIVIDE(TotalDeliveryCost, TotalGrossRevenue, 0)
+    formatString: 0.00%;-0.00%;0.00%</div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <form method="dialog">
+        <button type="submit" class="btn btn-primary">Done</button>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="app-footer">
+    <span>Built by <strong>Silvio Suljić</strong> • All figures, routes, stores, and transactions in this demo are 100% synthetic (no proprietary data).</span>
+    <span>
+      <a href="https://www.linkedin.com/in/silvio-sulji%C4%87/" target="_blank" rel="noopener noreferrer">LinkedIn</a> •
+      <a href="mailto:silv3rvip95@gmail.com">silv3rvip95@gmail.com</a>
+    </span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
