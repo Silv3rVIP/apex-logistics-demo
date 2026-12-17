@@ -1,296 +1,425 @@
-import React, { useState } from 'react';
+"use client";
+
+import React, { useMemo, useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
-  LayoutDashboard,
-  Table2,
-  MapPin,
-  Box,
-  SlidersHorizontal,
-  ShieldCheck,
+  Layers,
   PanelLeftClose,
   PanelLeftOpen,
+  Tv,
   Star,
-  Lock,
-  Layers,
-  X,
-  ExternalLink,
-} from 'lucide-react';
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
+import { NAVIGATION_ITEMS } from "@/config/navigation";
+import { useNavigation } from "@/lib/navigation-context";
+import { usePermissions } from "@/lib/permissions-context";
+import { prefetchRouteData } from "@/lib/route-preloader";
 
-export const NAV_MODULES = [
-  {
-    id: 'overview',
-    label: 'Executive Overview',
-    shortDesc: 'KPI Brief & Analytics',
-    category: 'Executive',
-    icon: LayoutDashboard,
-    badge: 'Live',
-  },
-  {
-    id: 'matrix',
-    label: 'Cost-to-Serve',
-    shortDesc: '25k Rows • Sub-2MB',
-    category: 'Analytics',
-    icon: Table2,
-    badge: '25k',
-  },
-  {
-    id: 'simulator',
-    label: 'ROI Simulator',
-    shortDesc: 'What-If Modeling',
-    category: 'Analytics',
-    icon: SlidersHorizontal,
-    badge: 'Sim',
-  },
-  {
-    id: 'fleet',
-    label: 'Fleet GPS Map',
-    shortDesc: 'Live Multi-Temp GIS',
-    category: 'Operations',
-    icon: MapPin,
-    badge: 'GPS',
-  },
-  {
-    id: 'wms',
-    label: '3D Warehouse',
-    shortDesc: 'Interactive Heatmap',
-    category: 'Operations',
-    icon: Box,
-    badge: '3D',
-  },
-  {
-    id: 'governance',
-    label: 'RBAC & ETL Audit',
-    shortDesc: 'Roles, JWT & Logs',
-    category: 'Governance',
-    icon: ShieldCheck,
-    badge: 'IAM',
-  },
-];
+const PINNED_STORAGE_KEY = "logistika_pinned_modules_v1";
+const COLLAPSED_CATS_KEY = "logistika_collapsed_nav_cats_v1";
 
 export function Sidebar({
-  activeTab,
-  onSelectTab,
-  roleCfg,
-  isCollapsed,
-  onToggleCollapse,
-  isMobileOpen,
-  onCloseMobile,
+  isCollapsed = false,
+  onToggleCollapse = () => {},
+  isMobileOpen = false,
+  onCloseMobile = () => {},
 }) {
-  const [pinnedIds, setPinnedIds] = useState(['overview', 'wms']);
+  const pathname = usePathname();
+  const { navItems, siteConfig } = useNavigation();
+  const { canView } = usePermissions();
+
+  // Na mobilnom/tabletu kad je drawer otvoren, sidebar je uvijek proširen (nikada 68px traka bez labela)
   const effectiveCollapsed = isCollapsed && !isMobileOpen;
 
-  const togglePin = (id, e) => {
+  const [pinnedIds, setPinnedIds] = useState([]);
+  const [collapsedCats, setCollapsedCats] = useState({});
+
+  useEffect(() => {
+    try {
+      const savedPins = JSON.parse(localStorage.getItem(PINNED_STORAGE_KEY) || "[]");
+      if (Array.isArray(savedPins)) setPinnedIds(savedPins);
+      const savedCats = JSON.parse(localStorage.getItem(COLLAPSED_CATS_KEY) || "{}");
+      if (savedCats && typeof savedCats === "object") setCollapsedCats(savedCats);
+    } catch {}
+  }, []);
+
+  const togglePin = useCallback((id, e) => {
+    e.preventDefault();
     e.stopPropagation();
-    setPinnedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
+    setPinnedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
 
-  const categories = ['Executive', 'Analytics', 'Operations', 'Governance'];
+  const toggleCategory = useCallback((cat) => {
+    setCollapsedCats((prev) => {
+      const next = { ...prev, [cat]: !prev[cat] };
+      try {
+        localStorage.setItem(COLLAPSED_CATS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
 
-  const renderItem = (item, keyPrefix = '') => {
-    const Icon = item.icon;
-    const isActive = activeTab === item.id;
-    const allowed = roleCfg.permissions[item.id] !== false;
+  const sourceItems = navItems && navItems.length > 0 ? navItems : NAVIGATION_ITEMS;
+
+  // Sortiranje + RBAC filtriranje prema matrici dozvola uloge
+  const sortedNavItems = useMemo(() => {
+    return [...sourceItems]
+      .filter((item) => item.isVisible !== false && canView(item.id))
+      .sort((a, b) => {
+        const aDisabled = a.isDisabled ? 1 : 0;
+        const bDisabled = b.isDisabled ? 1 : 0;
+        if (aDisabled !== bDisabled) return aDisabled - bDisabled;
+        return (a.order || 0) - (b.order || 0);
+      });
+  }, [sourceItems, canView]);
+
+  const pinnedItems = useMemo(() => {
+    if (!pinnedIds.length) return [];
+    const byId = new Map(sortedNavItems.map((i) => [i.id, i]));
+    return pinnedIds.map((id) => byId.get(id)).filter((i) => i && !i.isDisabled);
+  }, [pinnedIds, sortedNavItems]);
+
+  const groupedActive = useMemo(() => {
+    const active = sortedNavItems.filter((i) => !i.isDisabled);
+    const groups = [];
+    const map = new Map();
+    for (const item of active) {
+      const cat = item.category || "Ostali Moduli";
+      if (!map.has(cat)) {
+        const entry = { category: cat, items: [] };
+        map.set(cat, entry);
+        groups.push(entry);
+      }
+      map.get(cat).items.push(item);
+    }
+    return groups;
+  }, [sortedNavItems]);
+
+  const disabledItems = useMemo(() => sortedNavItems.filter((i) => Boolean(i.isDisabled)), [sortedNavItems]);
+
+  const renderNavItem = (item, keyPrefix = "") => {
+    const itemBasePath = item.path.split("?")[0];
+    const isActive = pathname === item.path || pathname === itemBasePath;
+    const isReady = item.isReady === true;
+    const isDisabled = Boolean(item.isDisabled);
     const isPinned = pinnedIds.includes(item.id);
 
-    return (
-      <div
-        key={`${keyPrefix}${item.id}`}
-        className={`group flex items-center rounded-xl transition-all duration-150 ${
-          isActive
-            ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border border-sky-500/25 shadow-sm'
-            : allowed
-            ? 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#171b26] border border-transparent'
-            : 'text-slate-400 dark:text-slate-600 opacity-55 border border-transparent'
-        }`}
-      >
-        <button
-          type="button"
-          disabled={!allowed}
-          onClick={() => {
-            if (!allowed) return;
-            onSelectTab(item.id);
-            onCloseMobile();
-          }}
-          title={effectiveCollapsed ? `${item.label} — ${item.shortDesc}` : undefined}
-          className={`flex items-center flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-xl ${
-            effectiveCollapsed ? 'justify-center py-2.5 px-0' : 'gap-2.5 px-2.5 py-2'
-          } ${!allowed ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-        >
-          <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-500 dark:text-sky-400' : ''}`} />
-          {!effectiveCollapsed && (
-            <div className="min-w-0 flex-1">
-              <div className="text-[12.5px] font-semibold leading-tight">{item.label}</div>
-              <div className="text-[10.5px] text-slate-400 dark:text-slate-500 mt-0.5 leading-tight">
-                {item.shortDesc}
-              </div>
-            </div>
-          )}
-          {!effectiveCollapsed && (
-            <div className="flex items-center gap-1 shrink-0">
-              {!allowed ? (
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
-              ) : (
-                <span
-                  className={`text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                    isActive
-                      ? 'bg-sky-500/20 text-sky-600 dark:text-sky-300'
-                      : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </div>
-          )}
-        </button>
+    const linkClass = `flex items-center flex-1 min-w-0 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-xl ${
+      effectiveCollapsed ? "justify-center px-0" : "px-2 py-1.5"
+    }`;
 
-        {!effectiveCollapsed && allowed && (
+    const linkInner = (
+      <>
+        {/* Ikona modula */}
+        <span
+          className={`flex items-center justify-center w-6 h-6 rounded-lg flex-shrink-0 transition-colors ${
+            isDisabled
+              ? "text-slate-400 dark:text-slate-600"
+              : isActive
+              ? "text-sky-600 dark:text-sky-400"
+              : isReady
+              ? "text-slate-500 dark:text-slate-400 group-hover/nav:text-sky-600 dark:group-hover/nav:text-sky-400"
+              : "text-amber-600 dark:text-amber-400"
+          }`}
+        >
+          {item.icon}
+        </span>
+
+        {/* Tekst i badge */}
+        <div
+          className={`flex items-center justify-between min-w-0 flex-1 overflow-hidden transition-all duration-200 whitespace-nowrap ${
+            effectiveCollapsed
+              ? "max-w-0 opacity-0 pointer-events-none"
+              : "max-w-[175px] opacity-100 ml-2"
+          }`}
+        >
+          <span className="truncate flex-1 text-left">{item.navTitle}</span>
+
+          {isDisabled ? (
+            <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-800/60 text-slate-500 ml-1 shrink-0">
+              N/A
+            </span>
+          ) : item.badge ? (
+            <span
+              className={`text-[9px] font-mono px-1.5 py-0.5 rounded ml-1 shrink-0 ${
+                isActive
+                  ? "bg-sky-500/15 text-sky-800 dark:text-sky-200"
+                  : "bg-[var(--surface-elevated)] text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              {item.badge}
+            </span>
+          ) : null}
+        </div>
+      </>
+    );
+
+    const rowContainerClass = `group/nav flex items-center rounded-xl text-xs font-medium transition-colors duration-150 relative ${
+      isDisabled
+        ? "opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600 bg-transparent select-none"
+        : isActive
+        ? "bg-sky-50 text-sky-900 border border-sky-200/80 font-semibold dark:bg-sky-500/15 dark:text-sky-100 dark:border-sky-500/30"
+        : "text-slate-600 dark:text-slate-400 hover:bg-[var(--surface-elevated)] hover:text-slate-900 dark:hover:text-white border border-transparent"
+    } ${effectiveCollapsed ? "justify-center h-9 w-9 mx-auto" : "h-9 pr-1"}`;
+
+    const itemElement = (
+      <div key={`${keyPrefix}${item.id}`} className={rowContainerClass}>
+        {isDisabled ? (
+          <div className={`${linkClass} cursor-not-allowed`}>{linkInner}</div>
+        ) : item.isExternal ? (
+          <a
+            href={item.path}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onCloseMobile}
+            className={linkClass}
+          >
+            {linkInner}
+          </a>
+        ) : (
+          <Link
+            href={item.path}
+            prefetch={false}
+            onClick={onCloseMobile}
+            onMouseEnter={() => prefetchRouteData(item.path)}
+            onTouchStart={() => prefetchRouteData(item.path)}
+            className={linkClass}
+          >
+            {linkInner}
+          </Link>
+        )}
+
+        {/* Zvjezdica za favorite kao validan HTML5 sibling van <Link>/<a>, vidljiva i na touch ekranima */}
+        {!isDisabled && !effectiveCollapsed && (
           <button
             type="button"
             onClick={(e) => togglePin(item.id, e)}
-            aria-label={isPinned ? `Unpin ${item.label}` : `Pin ${item.label}`}
-            className={`mr-1.5 p-1 rounded-md transition-opacity ${
+            aria-label={isPinned ? `Ukloni ${item.navTitle} iz favorita` : `Dodaj ${item.navTitle} u favorite`}
+            aria-pressed={isPinned}
+            title={isPinned ? "Ukloni iz favorita" : "Prikači u Moje Favorite"}
+            className={`p-1 rounded-md transition-opacity cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:opacity-100 ${
               isPinned
-                ? 'opacity-100 text-amber-500'
-                : 'opacity-0 group-hover:opacity-70 hover:!opacity-100 text-slate-400'
+                ? "text-amber-500 opacity-100"
+                : "text-slate-400 opacity-70 sm:opacity-0 sm:group-hover/nav:opacity-100 hover:text-amber-500"
             }`}
           >
-            <Star className={`w-3 h-3 ${isPinned ? 'fill-amber-500' : ''}`} />
+            <Star className={`w-3 h-3 ${isPinned ? "fill-amber-400" : ""}`} />
           </button>
         )}
       </div>
     );
-  };
 
-  const sidebarContent = (
-    <aside
-      className={`h-full flex flex-col border-r border-[var(--border-subtle)] bg-white dark:bg-[#0c0f16] transition-all duration-200 ${
-        effectiveCollapsed ? 'w-[68px]' : 'w-[264px]'
-      }`}
-    >
-      {/* Brand Header */}
-      <div className="h-14 px-3 flex items-center justify-between border-b border-[var(--border-subtle)] shrink-0">
-        <div className={`flex items-center gap-2.5 min-w-0 ${effectiveCollapsed ? 'mx-auto' : ''}`}>
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-400 text-white flex items-center justify-center shadow-sm shrink-0">
-            <Layers className="w-4 h-4" />
-          </div>
-          {!effectiveCollapsed && (
-            <div className="min-w-0">
-              <div className="text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Apex Logistics
-              </div>
-              <div className="text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400">
-                VIRTUAL BI SANDBOX
-              </div>
-            </div>
-          )}
-        </div>
-
-        {isMobileOpen ? (
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
-            aria-label="Close navigation"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        ) : !effectiveCollapsed ? (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Collapse sidebar"
-          >
-            <PanelLeftClose className="w-4 h-4" />
-          </button>
-        ) : null}
-      </div>
-
-      {effectiveCollapsed && (
-        <div className="px-2 pt-2 flex justify-center">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-            aria-label="Expand sidebar"
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Navigation Scroll Body */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5">
-        {!effectiveCollapsed && pinnedIds.length > 0 && (
-          <div className="space-y-1">
-            <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-amber-500/90 flex items-center gap-1">
-              <Star className="w-3 h-3 fill-amber-500" /> Pinned
-            </div>
-            {NAV_MODULES.filter((m) => pinnedIds.includes(m.id)).map((m) => renderItem(m, 'pin-'))}
-          </div>
-        )}
-
-        {categories.map((cat) => {
-          const items = NAV_MODULES.filter((m) => m.category === cat);
-          return (
-            <div key={cat} className="space-y-1">
-              {!effectiveCollapsed && (
-                <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  {cat}
-                </div>
+    return (
+      <Tooltip
+        key={`${keyPrefix}${item.id}`}
+        content={
+          <div className="px-1.5 py-1 max-w-xs text-left">
+            <div className="font-bold text-xs text-slate-900 dark:text-white flex items-center justify-between gap-2">
+              <span className="truncate">{item.pageTitle}</span>
+              {item.badge && (
+                <span className="text-[9px] font-mono px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                  {item.badge}
+                </span>
               )}
-              {items.map((m) => renderItem(m))}
             </div>
-          );
-        })}
-      </div>
-
-      {/* Author Card */}
-      <div className="p-2.5 border-t border-[var(--border-subtle)] shrink-0">
-        {effectiveCollapsed ? (
-          <a
-            href="https://www.linkedin.com/in/silvio-sulji%C4%87/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 mx-auto rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-xs font-extrabold text-sky-500"
-            title="Built by Silvio Suljić"
-          >
-            SS
-          </a>
-        ) : (
-          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#11141d] border border-[var(--border-subtle)] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11.5px] font-bold text-slate-900 dark:text-white">Silvio Suljić</span>
-              <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                v3.0 Live
-              </span>
-            </div>
-            <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug">
-              Senior Data Engineer &amp; Architect • 100% synthetic data.
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+              {item.subtitle}
             </p>
-            <a
-              href="https://www.linkedin.com/in/silvio-sulji%C4%87/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
-            >
-              LinkedIn Profile <ExternalLink className="w-3 h-3" />
-            </a>
+            <div className="mt-1.5 pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[9px] font-mono">
+              <span className={isDisabled ? "text-slate-400" : isReady ? "text-emerald-500 font-semibold" : "text-amber-500 font-semibold"}>
+                {isDisabled ? "Nije dostupno" : isReady ? "● Fabric Live" : "● Demo"}
+              </span>
+              <span className="text-slate-400">{item.path}</span>
+            </div>
           </div>
-        )}
-      </div>
-    </aside>
-  );
+        }
+        placement="right"
+        delay={100}
+        isDisabled={!effectiveCollapsed}
+      >
+        {itemElement}
+      </Tooltip>
+    );
+  };
 
   return (
     <>
-      <div className="hidden lg:block sticky top-0 h-screen shrink-0">{sidebarContent}</div>
       {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onCloseMobile} />
-          <div className="relative z-10 h-full">{sidebarContent}</div>
-        </div>
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-200"
+        />
       )}
+
+      <aside
+        aria-label="Glavna navigacija"
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[var(--surface-card)] border-r border-[var(--border-subtle)] transition-[width,transform] duration-300 ease-in-out shadow-xl lg:shadow-none overflow-hidden ${
+          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        } ${effectiveCollapsed ? "w-[68px]" : "w-64"}`}
+      >
+        {/* Brand Header */}
+        <div className="h-14 flex items-center px-3 border-b border-[var(--border-subtle)] overflow-hidden flex-shrink-0">
+          <div className="w-full flex items-center justify-between overflow-hidden">
+            <button
+              type="button"
+              onClick={isMobileOpen ? onCloseMobile : onToggleCollapse}
+              aria-label={effectiveCollapsed ? "Proširi navigaciju" : "Skupi navigaciju"}
+              title={effectiveCollapsed ? "Proširi navigaciju" : "Skupi navigaciju"}
+              className="flex items-center gap-2.5 overflow-hidden min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-xl group cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 flex items-center justify-center text-white shadow-sm flex-shrink-0 group-hover:scale-105 transition-transform">
+                <Layers className="w-4.5 h-4.5" />
+              </div>
+              <div
+                className={`flex flex-col min-w-0 transition-all duration-200 whitespace-nowrap overflow-hidden ${
+                  effectiveCollapsed ? "max-w-0 opacity-0 pointer-events-none" : "max-w-[155px] opacity-100"
+                }`}
+              >
+                <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                  {siteConfig?.appTitle || "SQL-LOGISTIKA"}
+                </span>
+                <span className="text-[10px] font-medium tracking-wider text-sky-600 dark:text-sky-400 uppercase font-mono">
+                  Apex Distribucija
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={isMobileOpen ? onCloseMobile : onToggleCollapse}
+              aria-label={effectiveCollapsed ? "Proširi navigaciju" : "Skupi navigaciju"}
+              title={effectiveCollapsed ? "Proširi navigaciju" : "Skupi navigaciju"}
+              className={`p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-[var(--surface-elevated)] transition-colors flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                effectiveCollapsed ? "hidden" : "block"
+              }`}
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Lista navigacije sa Favoritima i sklopivim kategorijama */}
+        <nav className="flex-1 overflow-y-auto py-2.5 px-2 space-y-2 no-scrollbar overflow-x-hidden">
+          {/* Sekcija: Moji Favoriti */}
+          {pinnedItems.length > 0 && (
+            <div className="space-y-0.5 pb-1.5 border-b border-[var(--border-subtle)]">
+              {!effectiveCollapsed && (
+                <div className="px-2 py-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <Star className="w-3 h-3 fill-amber-400" />
+                  <span>Moji Favoriti</span>
+                </div>
+              )}
+              {pinnedItems.map((item) => renderNavItem(item, "pin_"))}
+            </div>
+          )}
+
+          {/* Grupisane i sklopive kategorije */}
+          {groupedActive.map(({ category, items }) => {
+            const isCatCollapsed = !effectiveCollapsed && Boolean(collapsedCats[category]);
+            const hasActiveInside = items.some((i) => pathname === i.path || pathname === i.path.split("?")[0]);
+
+            return (
+              <div key={category} className="space-y-0.5">
+                {!effectiveCollapsed && (
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory(category)}
+                    className="w-full px-2 py-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                  >
+                    <span className="truncate flex items-center gap-1.5">
+                      {category}
+                      {hasActiveInside && isCatCollapsed && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
+                      )}
+                    </span>
+                    {isCatCollapsed ? (
+                      <ChevronRight className="w-3 h-3 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3 shrink-0" />
+                    )}
+                  </button>
+                )}
+
+                {!isCatCollapsed && (
+                  <div className="space-y-0.5">
+                    {items.map((item) => renderNavItem(item))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {/* Onemogućeni / u pripremi moduli */}
+          {disabledItems.length > 0 && (
+            <div className="pt-2 border-t border-[var(--border-subtle)] space-y-0.5">
+              {!effectiveCollapsed && (
+                <span className="text-[9.5px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-600 block px-2 pb-1">
+                  U pripremi
+                </span>
+              )}
+              {disabledItems.map((item) => renderNavItem(item))}
+            </div>
+          )}
+        </nav>
+
+        {/* Footer sa TV prečicom */}
+        <div className="p-2 border-t border-[var(--border-subtle)] flex-shrink-0 space-y-1.5">
+          <Tooltip content="TV Izvještaj za Direkciju Logistike (/tv)" placement="right" delay={100} isDisabled={!effectiveCollapsed}>
+            <Link
+              href="/tv"
+              prefetch={false}
+              onClick={onCloseMobile}
+              className={`flex items-center rounded-xl text-xs font-medium transition-colors text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300 border border-transparent hover:border-sky-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                effectiveCollapsed ? "justify-center h-9 w-9 mx-auto" : "px-2.5 h-9 gap-2.5"
+              }`}
+            >
+              <Tv className="w-4 h-4 text-sky-500 shrink-0" />
+              {!effectiveCollapsed && (
+                <>
+                  <span className="truncate flex-1">TV Komandni Centar</span>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                    55&quot;
+                  </span>
+                </>
+              )}
+            </Link>
+          </Tooltip>
+          {effectiveCollapsed ? (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                aria-label="Proširi navigaciju"
+                title="Proširi navigaciju"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between px-2 py-1 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+              <span>v2.0 LIVE</span>
+              <button
+                type="button"
+                onClick={isMobileOpen ? onCloseMobile : onToggleCollapse}
+                aria-label="Skupi navigaciju"
+                className="p-1 rounded-md hover:bg-[var(--surface-elevated)] text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <PanelLeftClose className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
     </>
   );
 }

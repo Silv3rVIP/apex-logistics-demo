@@ -1,0 +1,364 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 3-slojni Design Tokeni (Canvas -> Surface -> Elevated) */
+    --surface-canvas: #f8fafc;
+    --surface-card: #ffffff;
+    --surface-elevated: #f1f5f9;
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --background: var(--surface-canvas);
+    --foreground: #0f172a;
+    --card-bg: var(--surface-card);
+    --card-border: var(--border-subtle);
+    --muted-text: #64748b;
+    --header-bg: #ffffff;
+    --nav-bg: var(--surface-elevated);
+    --table-header: #f8fafc;
+    --table-row-hover: #f1f5f9;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.1);
+  }
+
+  .dark {
+    /* Jedinstvena 3-slojna tamna paleta (uklanja 7+ neusklađenih nijansi sive/crne) */
+    --surface-canvas: #090b10;
+    --surface-card: #11141d;
+    --surface-elevated: #171b26;
+    --border-subtle: #1f2433;
+    --border-strong: #2d3548;
+
+    --background: var(--surface-canvas);
+    --foreground: #f8fafc;
+    --card-bg: var(--surface-card);
+    --card-border: var(--border-subtle);
+    --muted-text: #94a3b8;
+    --header-bg: #0c0f16;
+    --nav-bg: var(--surface-canvas);
+    --table-header: #131722;
+    --table-row-hover: #191e2c;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Savršeno poravnanje cifara u svim tabelama i KPI karticama */
+  table,
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.kpi-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* Radix UI / Overlay Enter & Exit Animations (Tailwind v3 kompatibilnost bez dodatnog plugina) */
+@keyframes uiOverlayIn {
+  from {
+    opacity: var(--tw-enter-opacity, 0);
+    transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+      scale(var(--tw-enter-scale, 0.97));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes uiOverlayOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: var(--tw-exit-opacity, 0);
+    transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+      scale(var(--tw-exit-scale, 0.97));
+  }
+}
+
+.animate-in {
+  animation: uiOverlayIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-out {
+  animation: uiOverlayOut 120ms ease-in both;
+}
+
+.fade-in-0 { --tw-enter-opacity: 0; }
+.fade-out-0 { --tw-exit-opacity: 0; }
+.zoom-in-95 { --tw-enter-scale: 0.95; }
+.zoom-out-95 { --tw-exit-scale: 0.95; }
+.slide-in-from-top-2 { --tw-enter-translate-y: -0.5rem; }
+.slide-in-from-bottom-2 { --tw-enter-translate-y: 0.5rem; }
+.slide-in-from-left-2 { --tw-enter-translate-x: -0.5rem; }
+.slide-in-from-right-2 { --tw-enter-translate-x: 0.5rem; }
+.slide-in-from-right { --tw-enter-translate-x: 100%; }
+.slide-out-to-right { --tw-exit-translate-x: 100%; }
+.slide-in-from-left { --tw-enter-translate-x: -100%; }
+.slide-out-to-left { --tw-exit-translate-x: -100%; }
+.slide-in-from-top { --tw-enter-translate-y: -100%; }
+.slide-out-to-top { --tw-exit-translate-y: -100%; }
+.slide-in-from-bottom { --tw-enter-translate-y: 100%; }
+.slide-out-to-bottom { --tw-exit-translate-y: 100%; }
+
+/* Glassmorphism Card Utility */
+.glass-panel {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.dark .glass-panel {
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.35);
+}
+
+/* Leaflet Custom Styling Overrides */
+.leaflet-control-zoom {
+  border: 1px solid rgba(51, 65, 85, 0.8) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  margin-right: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(51, 65, 85, 0.8) !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.leaflet-control-zoom-in:hover,
+.leaflet-control-zoom-out:hover {
+  background-color: rgba(30, 41, 59, 1) !important;
+  color: #38bdf8 !important;
+}
+
+.leaflet-container {
+  font-family: inherit !important;
+  background-color: #121318 !important;
+}
+
+/* OSM Dark Tile Filter (Pure CSS OpenStreetMap Dark Mode without API keys or watermarks) */
+.leaflet-tile-pane .osm-dark-tiles img.leaflet-tile {
+  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(100%) saturate(60%) !important;
+}
+
+/* OpenMapTiles Fiord Color Style (MapTiler Dataviz Dark) */
+.leaflet-tile-pane .fiord-color-tiles img.leaflet-tile,
+.leaflet-tile.fiord-color-tiles,
+img.fiord-color-tiles {
+  /* Native MapTiler Dataviz Dark rendering without GPU compositor filter overhead */
+}
+
+/* Live Table Unseen/New Rows Animations */
+@keyframes rowHighlightPulse {
+  0% {
+    background-color: rgba(16, 185, 129, 0.28);
+    box-shadow: inset 4px 0 0 0 #10b981;
+  }
+  50% {
+    background-color: rgba(16, 185, 129, 0.12);
+    box-shadow: inset 4px 0 0 0 #10b981;
+  }
+  100% {
+    background-color: rgba(16, 185, 129, 0.28);
+    box-shadow: inset 4px 0 0 0 #10b981;
+  }
+}
+
+.animate-row-new {
+  animation: rowHighlightPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes flashEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-row-enter {
+  animation: flashEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Global Fullscreen Standard (Sakrij Sidebar i Header, 100% viewport width)
+   ========================================================================== */
+:fullscreen header,
+:-webkit-full-screen header,
+html.is-fullscreen header,
+body.is-fullscreen header,
+:fullscreen aside,
+:-webkit-full-screen aside,
+html.is-fullscreen aside,
+body.is-fullscreen aside {
+  display: none !important;
+}
+
+:fullscreen .lg\:ml-\[68px\],
+:fullscreen .lg\:ml-\[72px\],
+:fullscreen .lg\:ml-64,
+:-webkit-full-screen .lg\:ml-\[68px\],
+:-webkit-full-screen .lg\:ml-\[72px\],
+:-webkit-full-screen .lg\:ml-64,
+html.is-fullscreen .lg\:ml-\[68px\],
+html.is-fullscreen .lg\:ml-\[72px\],
+html.is-fullscreen .lg\:ml-64,
+body.is-fullscreen .lg\:ml-\[68px\],
+body.is-fullscreen .lg\:ml-\[72px\],
+body.is-fullscreen .lg\:ml-64 {
+  margin-left: 0 !important;
+}
+
+:fullscreen body,
+:-webkit-full-screen body,
+html.is-fullscreen body,
+body.is-fullscreen {
+  overflow: hidden !important;
+}
+
+/* ==========================================================================
+   Global Print Standard (Landscape A4, Hide Screen UI, Fit Tables to Page)
+   ========================================================================== */
+@page {
+  size: landscape;
+  margin: 6mm 8mm;
+}
+
+@media print {
+  /* Sakrij sve vanjske aplikacijske elemente koji nisu dio samog izvještaja */
+  header,
+  aside,
+  nav,
+  .no-print,
+  [data-no-print="true"],
+  button,
+  .sonner-toast,
+  [role="status"] {
+    display: none !important;
+  }
+
+  /* Reset margina i pozadina za čist horizontalni ispis */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+    font-size: 8pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .lg\:ml-\[68px\],
+  .lg\:ml-\[72px\],
+  .lg\:ml-64 {
+    margin-left: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Osiguraj da tabele popune punu širinu i prelaze stranice */
+  table {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  th,
+  td {
+    padding: 2px 4px !important;
+    font-size: 7pt !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    background: transparent !important;
+  }
+
+  th {
+    background-color: #f1f5f9 !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+  }
+}
+
+
+
