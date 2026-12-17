@@ -277,6 +277,18 @@ export function getDemoExecutiveSummary() {
         TotalOtpisNV: otpisKM,
         TotalPovratNV: povratKM,
       },
+      monthlyTrends: [
+        { month: "Jan", actualRevenue: 39400000, forecastRevenue: 38200000 },
+        { month: "Feb", actualRevenue: 38100000, forecastRevenue: 37500000 },
+        { month: "Mar", actualRevenue: 43800000, forecastRevenue: 42100000 },
+        { month: "Apr", actualRevenue: 46200000, forecastRevenue: 45000000 },
+        { month: "Maj", actualRevenue: 48900000, forecastRevenue: 47200000 },
+        { month: "Jun", actualRevenue: 51400000, forecastRevenue: 49800000 },
+        { month: "Jul", actualRevenue: 54800000, forecastRevenue: 52600000 },
+        { month: "Aug", actualRevenue: 56100000, forecastRevenue: 54000000 },
+        { month: "Sep", actualRevenue: 47900000, forecastRevenue: 46500000 },
+        { month: "Okt", actualRevenue: 41820850, forecastRevenue: 40900000 },
+      ],
     },
     operations: {
       totalPalletsShipped: pallets,
@@ -293,6 +305,22 @@ export function getDemoExecutiveSummary() {
       fleetLoadFactorPct: 96.4,
       otifDeliveryRate: 98.4,
       activeTrucks: 174,
+      zoneBreakdown: [
+        { zone: "P", code: "P", efficiencyScore: 96.4, pallets: 132400, packages: 4820000, weightTons: 62400 },
+        { zone: "S", code: "S", efficiencyScore: 94.8, pallets: 74200, packages: 2680000, weightTons: 31200 },
+        { zone: "V", code: "V", efficiencyScore: 92.1, pallets: 68400, packages: 2180400, weightTons: 34110 },
+        { zone: "Z", code: "Z", efficiencyScore: 95.2, pallets: 38900, packages: 1340200, weightTons: 17850 },
+        { zone: "H", code: "H", efficiencyScore: 93.7, pallets: 54120, packages: 1980050, weightTons: 26420 },
+        { zone: "N", code: "N", efficiencyScore: 91.5, pallets: 50900, packages: 1820000, weightTons: 24470 },
+      ],
+      rampStatus: [
+        { rampId: "Rampa 01", status: "Utovar", currentTruckRoute: "LDC TZ → Sarajevo Centar", durationMinutes: 28 },
+        { rampId: "Rampa 02", status: "Utovar", currentTruckRoute: "LDC TZ → Mostar Jug", durationMinutes: 34 },
+        { rampId: "Rampa 03", status: "Slobodna", currentTruckRoute: "Spremna za dolazak", durationMinutes: 0 },
+        { rampId: "Rampa 04", status: "Kašnjenje", currentTruckRoute: "LDC TZ → Bihać / Cazin", durationMinutes: 52 },
+        { rampId: "Rampa 05", status: "Utovar", currentTruckRoute: "LDC TZ → Bijeljina / Brčko", durationMinutes: 19 },
+        { rampId: "Rampa 06", status: "Utovar", currentTruckRoute: "LDC TZ → Zenica / Travnik", durationMinutes: 24 },
+      ],
     },
     workforce: {
       activePickersCount: 62,
@@ -303,6 +331,11 @@ export function getDemoExecutiveSummary() {
       targetPackagesPerHour: 130,
       shiftEfficiencyPct: 96.1,
       attendanceVariancePct: 1.6,
+      shiftBreakdown: [
+        { shiftName: "Prva smjena (06:00 - 14:00)", accuracyPct: 99.7, pickers: 26, packagesPicked: 6420800, outputPerHour: 148 },
+        { shiftName: "Druga smjena (14:00 - 22:00)", accuracyPct: 99.5, pickers: 22, packagesPicked: 5184250, outputPerHour: 141 },
+        { shiftName: "Treća smjena (22:00 - 06:00)", accuracyPct: 99.3, pickers: 14, packagesPicked: 3215600, outputPerHour: 134 },
+      ],
       discrepancyMetrics: {
         discrepancyTotalKM: 18420,
         resolvedDiscrepanciesPct: 97.4,

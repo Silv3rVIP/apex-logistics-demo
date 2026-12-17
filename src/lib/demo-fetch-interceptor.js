@@ -106,7 +106,16 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
   }
   if (pathname === "/api/kpi/sku-table") {
     const cd = getDemoCdArtikliData();
-    return jsonResponse({ success: true, rows: cd.rows, total: cd.rows.length, source: "APEX-Demo-SemanticModel" });
+    const skuRows = cd.rows.map((r) => ({
+      ...r,
+      sku: r.ArtikalSifra,
+      name: r.ArtikalNaziv,
+      category: r.PodkategorijaNaziv,
+      revenueKM: r.PrMpI,
+      volumeUnits: r.PrKol,
+      status: "Active",
+    }));
+    return jsonResponse({ success: true, rows: skuRows, total: skuRows.length, source: "APEX-Demo-SemanticModel" });
   }
   if (pathname === "/api/kpi/drillthrough") {
     const cd = getDemoCdArtikliData();
@@ -160,24 +169,10 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
     return jsonResponse(getDemoVpMpData());
   }
   if (pathname === "/api/matrix/cdis") {
-    const payload = getDemoCdisData();
-    if (format === "tabular") {
-      return jsonResponse({
-        ...payload,
-        format: "tabular",
-        suppliers: packToColumnar(payload.suppliers),
-        articles: packToColumnar(payload.articles),
-        zones: packToColumnar(payload.zones),
-      });
-    }
-    return jsonResponse(payload);
+    return jsonResponse(getDemoCdisData());
   }
   if (pathname === "/api/matrix/cd-artikli") {
-    const payload = getDemoCdArtikliData();
-    if (format === "tabular") {
-      return jsonResponse({ ...payload, ...packToColumnar(payload.rows, customCols) });
-    }
-    return jsonResponse(payload);
+    return jsonResponse(getDemoCdArtikliData());
   }
   if (pathname === "/api/matrix/cd-artikli/delta") {
     return jsonResponse({ success: true, timestamp: new Date().toISOString(), rows: [] });
@@ -221,9 +216,6 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
       period: "Oktobar 2026 (Demo)",
       updatedAt: new Date().toISOString(),
     };
-    if (format === "tabular") {
-      return jsonResponse({ ...base, ...packToColumnar(filtered, customCols) });
-    }
     return jsonResponse(base);
   }
   if (pathname === "/api/matrix/dead-stock") {
@@ -264,28 +256,16 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
       category: cat,
       updatedAt: new Date().toISOString(),
     };
-    if (format === "tabular") {
-      return jsonResponse({ ...base, ...packToColumnar(filtered, customCols) });
-    }
     return jsonResponse(base);
   }
   if (pathname === "/api/matrix/tsl") {
-    const data = getDemoTslData();
-    return jsonResponse(format === "tabular" ? packTslPayload(data) : data);
+    return jsonResponse(getDemoTslData());
   }
   if (pathname === "/api/matrix/otprema") {
-    const data = getDemoOtpremaData();
-    if (format === "tabular") {
-      return jsonResponse({ ...data, ...packToColumnar(data.routes, customCols) });
-    }
-    return jsonResponse(data);
+    return jsonResponse(getDemoOtpremaData());
   }
   if (pathname === "/api/matrix/zalihe") {
-    const data = getDemoZaliheData();
-    if (format === "tabular") {
-      return jsonResponse({ ...data, ...packToColumnar(data.items, customCols) });
-    }
-    return jsonResponse(data);
+    return jsonResponse(getDemoZaliheData());
   }
   if (pathname === "/api/matrix/narucivanje") {
     if (method === "POST") {
@@ -297,11 +277,7 @@ async function handleDemoRoute(pathname, searchParams, init = {}) {
       });
     }
     const dob = searchParams.get("dobavljac") || "";
-    const data = getDemoNarucivanjeData(dob);
-    if (format === "tabular") {
-      return jsonResponse({ ...data, ...packToColumnar(data.items, customCols) });
-    }
-    return jsonResponse(data);
+    return jsonResponse(getDemoNarucivanjeData(dob));
   }
   if (pathname === "/api/matrix/prodaja-pulse") {
     return jsonResponse(getDemoProdajaPulseData());
